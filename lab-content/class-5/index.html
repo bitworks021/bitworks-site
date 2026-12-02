@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Vision Code Lab · Class 5</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%234c6ef5'/><circle cx='50' cy='50' r='18' fill='white'/><circle cx='50' cy='50' r='8' fill='%231b1f3b'/></svg>">
+<link rel="stylesheet" href="vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="vendor/codemirror/show-hint.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn only-narrow" id="btnMenu" title="Experiments">☰</button>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="2" y="8" width="36" height="26" rx="7" fill="#4c6ef5"/>
+      <rect x="14" y="3" width="12" height="7" rx="2" fill="#4c6ef5"/>
+      <circle cx="20" cy="21" r="9" fill="#fff"/><circle cx="20" cy="21" r="5" fill="#1b1f3b"/>
+      <circle cx="22" cy="19" r="1.6" fill="#fff"/><circle cx="32" cy="13" r="2" fill="#ffd43b"/>
+    </svg>
+    <div>
+      <div class="brand-name">AI Vision <b>Code IDE</b></div>
+      <div class="brand-sub">Learn Python · Build AI Vision apps</div>
+    </div>
+  </div>
+  <div class="progress-pill" title="Experiments completed">
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    <span id="progText">0 / 56 done</span>
+  </div>
+  <nav class="top-actions">
+    <button class="top-btn" data-drawer="library">📚 <span>Function Library</span></button>
+    <button class="top-btn" data-drawer="programs">💾 <span>My Programs</span></button>
+    <button class="top-btn" data-drawer="files">🗂️ <span>Files</span></button>
+    <button class="top-btn accent" id="btnHelp">❓ <span>How it works</span></button>
+  </nav>
+</header>
+
+<div class="layout">
+  <!-- ============ SIDEBAR: experiments ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <input type="search" id="search" placeholder="🔎 Search 56 experiments…" autocomplete="off">
+      <div class="filter-row" id="needFilter">
+        <button class="chip on" data-need="all">All</button>
+        <button class="chip" data-need="console">🖥️ Python</button>
+        <button class="chip" data-need="screen">🖼️ Pictures</button>
+        <button class="chip" data-need="camera">📷 Camera</button>
+      </div>
+    </div>
+    <div class="levels" id="levels"></div>
+    <div class="side-foot">
+      <button class="link-btn" id="btnBlank">✏️ Start a blank program</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN: lesson + editor ============ -->
+  <main class="main">
+    <section class="lesson card" id="lesson">
+      <div class="lesson-top">
+        <div class="lesson-title-wrap">
+          <span class="badge" id="lvlBadge">Level 1</span>
+          <span class="exp-num" id="expNum">#1</span>
+          <h1 id="expTitle">Loading…</h1>
+          <span class="stars" id="expStars"></span>
+          <span class="proj-tag" id="projTag" hidden></span>
+        </div>
+        <div class="lesson-nav">
+          <button class="nav-btn" id="btnPrev" title="Previous experiment">◀</button>
+          <button class="nav-btn" id="btnNext" title="Next experiment">▶</button>
+          <button class="nav-btn" id="btnCollapse" title="Hide / show lesson">▴</button>
+        </div>
+      </div>
+      <div class="lesson-body" id="lessonBody">
+        <div class="tabs" role="tablist">
+          <button class="tab on" data-tab="learn">🎯 Mission</button>
+          <button class="tab" data-tab="how">⚙️ How it works</button>
+          <button class="tab" data-tab="hints">💡 Hints</button>
+          <button class="tab" data-tab="challenge">🚀 Challenge</button>
+        </div>
+        <div class="tab-panel on" data-panel="learn">
+          <p class="objective" id="expObjective"></p>
+          <div class="learn-row"><span class="learn-label">You will learn:</span><span id="expLearn"></span></div>
+        </div>
+        <div class="tab-panel" data-panel="how">
+          <div class="pipeline" id="pipeline"></div>
+          <p id="expHow"></p>
+        </div>
+        <div class="tab-panel" data-panel="hints"><ul class="hints" id="expHints"></ul></div>
+        <div class="tab-panel" data-panel="challenge">
+          <div class="challenge"><span class="ch-icon">🏅</span><p id="expChallenge"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="work card" id="work">
+      <div class="work-bar">
+        <div class="ptabs" role="tablist">
+          <button class="ptab on" data-pane="code" role="tab">📝 Code</button>
+          <button class="ptab" data-pane="output" role="tab">🖥️ Output <span class="status idle" id="status"><i></i><b>Ready</b></span></button>
+        </div>
+        <span class="grow"></span>
+        <button class="btn run" id="btnRun" title="Run (Ctrl+Enter)">▶ Run</button>
+        <button class="btn stop" id="btnStop" title="Stop (Esc)" disabled>■ Stop</button>
+      </div>
+
+      <!-- ===== CODE TAB ===== -->
+      <div class="pane on" data-pane="code" id="paneCode">
+        <div class="toolbar">
+          <button class="btn ghost" id="btnReset" title="Get the original experiment code back">↺ Reset</button>
+          <button class="btn ghost" id="btnSave" title="Save to My Programs (Ctrl+S)">💾 Save</button>
+          <button class="btn ghost" id="btnDownload" title="Download as .py file">⬇ .py</button>
+          <span class="grow"></span>
+          <span class="file-name" id="fileName">experiment_01.py</span>
+          <button class="btn ghost small" id="btnFontMinus" title="Smaller text">A−</button>
+          <button class="btn ghost small" id="btnFontPlus" title="Bigger text">A+</button>
+          <button class="btn ghost small" id="btnTheme" title="Light / dark editor">🌓</button>
+        </div>
+        <div class="editor-wrap" id="editorWrap"><textarea id="code"></textarea></div>
+        <div class="editor-foot">
+          <span class="keys">Ctrl+Enter Run · Esc Stop · Ctrl+Space suggestions · Ctrl+1 Code · Ctrl+2 Output</span>
+          <button class="done-btn" id="btnDone">☐ Mark as done</button>
+        </div>
+      </div>
+
+      <!-- ===== OUTPUT TAB ===== -->
+      <div class="pane output" data-pane="output" id="paneOutput">
+        <section class="screen">
+          <div class="panel-head">
+            <span class="panel-title">🖥️ AI Vision Screen</span>
+            <span class="grow"></span>
+            <button class="icon-btn" id="btnSnap" title="Save a picture of the screen">📸</button>
+            <button class="icon-btn" id="btnFull" title="Full screen">⛶</button>
+          </div>
+          <div class="screen-box" id="screenBox">
+            <canvas id="screen" width="640" height="480" aria-label="AI Vision screen output"></canvas>
+            <div class="busy-note" id="busyNote" hidden></div>
+            <div class="cam-note" id="camNote" hidden></div>
+          </div>
+        </section>
+        <section class="console">
+          <div class="panel-head">
+            <span class="panel-title">⌨️ Console</span>
+            <span class="run-time" id="runTime"></span>
+            <span class="grow"></span>
+            <button class="btn ghost small fix-btn" id="btnFix" hidden title="Go to the line with the error">✏️ Fix it in Code</button>
+            <button class="icon-btn" id="btnClear" title="Clear console">🧹</button>
+          </div>
+          <pre class="console-out" id="console"><span class="c-dim">Your program's messages will appear here.</span></pre>
+          <form class="console-in" id="inputForm" autocomplete="off">
+            <span class="prompt">›</span>
+            <input id="stdin" placeholder="Type an answer for input() and press Enter" disabled>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="statusbar" id="statusbar">Starting Python in your browser…</footer>
+
+<!-- ============ DRAWERS ============ -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer-library">
+  <div class="drawer-head"><h2>📚 Function Library</h2><button class="icon-btn" data-close>✕</button></div>
+  <p class="drawer-note">All the friendly functions in the <code>aivision</code> library. Start every program with
+    <code>from aivision import *</code>. Click <b>Insert</b> to add a function to your code.</p>
+  <input type="search" id="libSearch" placeholder="🔎 Search functions…">
+  <div id="libList" class="lib-list"></div>
+</aside>
+<aside class="drawer" id="drawer-programs">
+  <div class="drawer-head"><h2>💾 My Programs</h2><button class="icon-btn" data-close>✕</button></div>
+  <form id="saveForm" class="save-form">
+    <input id="saveName" placeholder="Program name, e.g. my_face_app" required>
+    <button class="btn run small">Save</button>
+  </form>
+  <div id="progList" class="prog-list"></div>
+</aside>
+<aside class="drawer" id="drawer-files">
+  <div class="drawer-head"><h2>🗂️ Files</h2><button class="icon-btn" data-close>✕</button></div>
+  <p class="drawer-note">Photos, face datasets and CSV logs your programs created. CSV files open in Excel too.</p>
+  <button class="btn ghost small" id="btnRefreshFiles">↻ Refresh</button>
+  <div id="fileList" class="file-list"></div>
+  <div id="fileView" class="file-view"></div>
+</aside>
+
+<!-- ============ HELP / TOUR ============ -->
+<div class="modal-bg" id="helpModal" hidden>
+  <div class="modal">
+    <button class="icon-btn modal-close" data-close-modal>✕</button>
+    <h2>🤖 How the AI Vision Code IDE works</h2>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-icon">📘</div><b>1. Pick</b><span>Choose an experiment on the left. Start at Level 1.</span></div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-step"><div class="flow-icon">✏️</div><b>2. Read &amp; edit</b><span>Read the mission, then change the Python code.</span></div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-step"><div class="flow-icon">▶️</div><b>3. Run</b><span>Press Run. Python runs your code right here in the browser.</span></div>
+      <div class="flow-arrow">➜</div>
+      <div class="flow-step"><div class="flow-icon">👀</div><b>4. See</b><span>Pictures show on the Screen, messages in the Console.</span></div>
+    </div>
+    <h3>What happens inside when you press Run?</h3>
+    <div class="arch">
+      <div class="arch-box b1"><b>Your code</b><small>in the browser editor</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box b2"><b>Python in the browser</b><small>Pyodide (WebAssembly)</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box b3"><b>aivision library</b><small>friendly wrapper functions</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box b4"><b>OpenCV + AI models</b><small>face finder · face fingerprint · emotion</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box b5"><b>Screen &amp; Console</b><small>live results</small></div>
+    </div>
+    <div class="help-grid">
+      <div>
+        <h3>🧩 What is a wrapper function?</h3>
+        <p>Real AI code can be long and hard. A <b>wrapper</b> hides the hard parts inside one easy function.
+          For example <code>detect_faces(frame)</code> runs a neural network for you and gives back a simple list of faces.
+          Open the <b>Function Library</b> to see them all.</p>
+        <h3>📷 The camera loop</h3>
+        <pre class="mini-code">cam = Camera()
+while cam.is_open():
+    frame = cam.read()     # 1. look
+    faces = detect_faces(frame)  # 2. think (AI)
+    draw_box(frame, faces[0])    # 3. draw
+    show(frame)            # 4. show</pre>
+      </div>
+      <div>
+        <h3>🧠 The AI models inside</h3>
+        <ul class="model-list">
+          <li><b>Face finder</b> – a small neural network that finds faces and 68 face points.</li>
+          <li><b>Face fingerprint</b> – turns a face into 128 numbers to recognise who it is.</li>
+          <li><b>Emotion network</b> – reads emotions from facial expressions.</li>
+          <li><b>Colour rules</b> – check if the nose and mouth are covered by a mask.</li>
+        </ul>
+        <h3>⌨️ Shortcuts</h3>
+        <ul class="model-list">
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> Run &nbsp; <kbd>Esc</kbd> Stop</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Space</kbd> Function suggestions</li>
+          <li><kbd>Ctrl</kbd>+<kbd>S</kbd> Save your program</li>
+        </ul>
+        <h3>🛡️ Be a responsible AI builder</h3>
+        <p>Always ask before taking photos of a classmate's face. Face photos stay in this browser on this computer (the <code>faces</code> folder) and are never uploaded.</p>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn run" data-close-modal>Let's start coding! 🚀</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="boot-overlay" id="bootOverlay">
+  <div class="boot-card"><div class="boot-spin"></div><b>Getting your AI lab ready</b><small id="bootMsg">Loading…</small></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="vendor/codemirror/codemirror.js"></script>
+<script src="vendor/codemirror/python.js"></script>
+<script src="vendor/codemirror/matchbrackets.js"></script>
+<script src="vendor/codemirror/closebrackets.js"></script>
+<script src="vendor/codemirror/active-line.js"></script>
+<script src="vendor/codemirror/show-hint.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

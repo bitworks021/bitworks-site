@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Vision Pro – Python + AI Lab for Young Coders</title>
+<meta name="description" content="A free, browser-based Python IDE where school students build 108 real AI projects: face recognition, attendance, hand gestures, body pose, objects, voice, responsible AI and a mini language model.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/config.js"></script>
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-card">
+    <img src="assets/logo.svg" alt="" width="84" height="84">
+    <h1>AI Vision Pro</h1>
+    <p id="bootMsg">Getting the lab ready…</p>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/logo.svg" alt="" width="38" height="38">
+    <div><b>AI Vision Pro</b><small>Python + AI Lab</small></div>
+  </div>
+  <nav class="tools">
+    <button id="btnNew" class="tbtn" title="New file">📄<span>New</span></button>
+    <button id="btnFiles" class="tbtn" title="My saved files">📂<span>My Files</span></button>
+    <button id="btnSave" class="tbtn" title="Save (Ctrl+S)">💾<span>Save</span></button>
+    <button id="btnDownload" class="tbtn" title="Download this file to the computer">⬇️<span>Download</span></button>
+    <label class="tbtn" title="Open a .py file from the computer">⬆️<span>Open .py</span><input id="fileUpload" type="file" accept=".py,.txt" hidden></label>
+    <button id="btnModels" class="tbtn models" title="108 ready-made AI projects">🧪<span>Practical Models</span></button>
+  </nav>
+  <div class="runbox">
+    <span id="pyStatus" class="pill wait">⏳ Python loading…</span>
+    <button id="btnRun" class="run-btn" disabled title="Run (Ctrl+Enter)">▶ Run</button>
+    <button id="btnStop" class="stop-btn" disabled title="Stop">■ Stop</button>
+  </div>
+</header>
+
+<main class="workspace" id="workspace">
+  <section class="editor-pane" id="editorPane">
+    <div class="pane-head">
+      <span class="file-tab">🐍 <span id="fileName">main.py</span><i id="dirty" class="dirty" hidden>●</i></span>
+      <span class="spacer"></span>
+      <button class="mini" id="fontMinus" title="Smaller text">A−</button>
+      <button class="mini" id="fontPlus" title="Bigger text">A+</button>
+    </div>
+    <div id="projectInfo" class="project-info" hidden></div>
+    <div id="editor" class="editor"></div>
+  </section>
+
+  <div class="splitter" id="splitter" title="Drag to resize"></div>
+
+  <section class="right-pane" id="rightPane">
+    <div class="stage-wrap">
+      <div class="pane-head">
+        <b>🎥 Stage</b>
+        <span class="spacer"></span>
+        <button class="mini" id="camToggle">📷 Camera on</button>
+        <button class="mini" id="stageSnap" title="Download what is on the stage">📸 Save picture</button>
+        <button class="mini" id="stageFull" title="Full screen">⛶</button>
+      </div>
+      <div class="stage-box" id="stageBox"><canvas id="stage" width="640" height="480"></canvas></div>
+      <div id="stageButtons" class="stage-buttons"></div>
+    </div>
+
+    <div class="dock">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="output">🖨️ Output</button>
+        <button class="tab" data-tab="shell">💻 Shell</button>
+        <button class="tab" data-tab="table">📊 Table <i id="tableBadge" class="badge" hidden></i></button>
+        <button class="tab" data-tab="help">📘 Help</button>
+        <span class="spacer"></span>
+        <button class="mini" id="clearOut" title="Clear">🧹</button>
+      </div>
+      <div class="tab-body active" id="tab-output"><pre id="console" class="console"></pre></div>
+      <div class="tab-body" id="tab-shell">
+        <div id="shellLog" class="console shell-log"><span class="dim">Type Python here and press Enter. Try:  2 + 3   or   say("hello")</span>
+</div>
+        <div class="shell-in"><span>&gt;&gt;&gt;</span><input id="shellInput" type="text" autocomplete="off" spellcheck="false" placeholder="print('Hi')"></div>
+      </div>
+      <div class="tab-body" id="tab-table">
+        <div class="table-tools">
+          <select id="sheetSel"></select>
+          <button class="mini" id="sheetDownload">⬇️ Download for Excel</button>
+          <button class="mini" id="sheetClear">🧹 Clear rows</button>
+          <button class="mini" id="sheetDelete">🗑️ Delete sheet</button>
+        </div>
+        <div id="sheetView" class="sheet-view"></div>
+      </div>
+      <div class="tab-body" id="tab-help"><div id="helpView" class="help-view"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- Practical Models -->
+<div id="modelsModal" class="overlay">
+  <div class="models-card">
+    <div class="models-head">
+      <h2>🧪 Practical Models <small>108 AI projects – pick one and press ▶ Run</small></h2>
+      <input id="modelSearch" type="search" placeholder="🔎 Search: face, attendance, hand, voice…">
+      <button class="close" data-close="modelsModal" aria-label="Close">✕</button>
+    </div>
+    <div class="models-body">
+      <aside id="catList" class="cat-list"></aside>
+      <div id="modelGrid" class="model-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- My Files -->
+<div id="filesModal" class="overlay">
+  <div class="files-card">
+    <div class="models-head">
+      <h2>📂 My Files <small>saved in this browser</small></h2>
+      <button class="mini" id="backupBtn" title="Save all files, taught faces and tables in one file">⬇️ Backup all</button>
+      <label class="mini" title="Load a backup made on another computer">⬆️ Restore<input id="restoreIn" type="file" accept=".json" hidden></label>
+      <button class="close" data-close="filesModal" aria-label="Close">✕</button>
+    </div>
+    <div id="fileList" class="file-list"></div>
+  </div>
+</div>
+
+<!-- small dialogs (used by the IDE and by Python ask()/upload_photo()) -->
+<div id="appModal" class="overlay"><div class="modal-card"><div class="modal-body"></div></div></div>
+<div id="aivModal" class="overlay"><div class="modal-card"><div class="modal-body"></div></div></div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

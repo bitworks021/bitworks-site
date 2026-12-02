@@ -1,26 +1,272 @@
+/*
+ * Reconstructed on 2026-11-30 from the compiled build output (.next/static) after
+ * the original src/ folder was lost. Tailwind utilities are regenerated from the
+ * class names in the components; everything custom is reproduced below.
+ */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-display), var(--font-body), ui-sans-serif, system-ui;
+
+  /* Site colours as Tailwind utilities (bg-brand, text-ink-2, border-line, …).
+     They point at the colour variables below. */
+  --color-bg: var(--bg);
+  --color-elev: var(--bg-elev);
+  --color-sunk: var(--bg-sunk);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+
+  --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --bg: #f7f7fb;
+  --bg-elev: #fff;
+  --bg-sunk: #eef0f7;
+  --ink: #14132b;
+  --ink-2: #4a4867;
+  --ink-3: #7b7a96;
+  --line: #e3e4ef;
+  --line-2: #d3d5e6;
+  --brand: #5b4bff;
+  --brand-2: #8b5cf6;
+  --brand-ink: #fff;
+  --brand-soft: #ecebff;
+  --accent: #ff6b4a;
+  --ok: #10b981;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --ring: #5b4bff59;
+  --shadow-sm: 0 1px 2px #14132b0f, 0 1px 1px #14132b0a;
+  --shadow: 0 10px 30px -12px #14132b2e, 0 2px 6px #14132b0d;
+  --shadow-lg: 0 30px 60px -20px #281e7859;
+  --radius: 18px;
+  color-scheme: light;
+}
+
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Shared component classes. Kept in the "components" layer so Tailwind utilities on the same
+   element (pl-10, w-24, rounded-l-none, py-3 ...) can override them. */
+@layer components {
+.glass {
+  background: color-mix(in oklab, var(--bg-elev) 72%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.grad-text {
+  background: linear-gradient(100deg, var(--brand) 0%, var(--brand-2) 45%, var(--accent) 100%);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.mesh {
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 85% 0%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 70% 90%, #06b6d424, transparent 70%);
+}
+
+.dotgrid {
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 12%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.input {
+  border: 1.5px solid var(--line-2);
+  background: var(--bg-elev);
+  width: 100%;
+  min-height: 46px;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 15px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder {
+  color: var(--ink-3);
+}
+.input:hover {
+  border-color: color-mix(in oklab, var(--brand) 40%, var(--line-2));
+}
+.input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--ring);
+  outline: none;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b7a96' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  padding-right: 38px;
+}
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--ring);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+.animate-scan {
+  animation: scan 3.2s linear infinite;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    color: #000;
+    background: #fff;
+  }
+  .card {
+    box-shadow: none;
+    border-color: #ccc;
+  }
+}
+
+/* Register wizard step transitions */
+@keyframes step-in-r {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-in-l {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wizard fieldset:not([hidden]) {
+  animation: step-in-r 0.22s ease-out;
+}
+.wizard[data-dir="-1"] fieldset:not([hidden]) {
+  animation-name: step-in-l;
+}
+
+/* Scroll reveal (see components/reveal.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .js [data-reveal].in {
+    opacity: 1;
+    transform: none;
+  }
 }

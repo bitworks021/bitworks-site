@@ -1,0 +1,1494 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Vision Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff7;--panel:#ffffff;--panel2:#f5f7fc;--ink:#141b2e;--mut:#5b6681;--line:#dde3ef;--line2:#c9d2e4;--dot:rgba(48,66,130,.17);
+--acc:#4f46e5;--accfg:#ffffff;--acc2:#7c3aed;--hi:#f59e0b;--soft:#eceafe;--good:#15803d;--bad:#dc2626;--warn:#b45309;
+--rbg:#fde9d9;--rfg:#9a3412;--abg:#ede6fd;--afg:#5b21b6;
+--c-in:#0284c7;--c-pre:#0d9488;--c-see:#4d8a0c;--c-col:#ea580c;--c-ai:#7c3aed;--c-out:#db2777;
+--sh1:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06);--sh2:0 14px 34px rgba(16,24,40,.22);
+--paper:var(--panel2);--card:var(--panel);--grid:transparent;
+--fd:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--fb:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fm:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--hdr:60px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d1a;--panel:#111a2d;--panel2:#0c1424;--ink:#e7ecf8;--mut:#98a5c6;--line:#212d4a;--line2:#2e3c5f;--dot:rgba(140,165,255,.13);--acc:#8b93ff;--accfg:#0b1020;--acc2:#b48cff;--hi:#fbbf24;--soft:#1d2547;--good:#4ade80;--bad:#f87171;--warn:#fbbf24;--rbg:#3b2414;--rfg:#fdba74;--abg:#2b2050;--afg:#c9b8ff;--c-in:#38bdf8;--c-pre:#2dd4bf;--c-see:#a3e635;--c-col:#fb923c;--c-ai:#a78bfa;--c-out:#f472b6;--sh1:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.25);--sh2:0 16px 40px rgba(0,0,0,.55);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080d1a;--panel:#111a2d;--panel2:#0c1424;--ink:#e7ecf8;--mut:#98a5c6;--line:#212d4a;--line2:#2e3c5f;--dot:rgba(140,165,255,.13);--acc:#8b93ff;--accfg:#0b1020;--acc2:#b48cff;--hi:#fbbf24;--soft:#1d2547;--good:#4ade80;--bad:#f87171;--warn:#fbbf24;--rbg:#3b2414;--rfg:#fdba74;--abg:#2b2050;--afg:#c9b8ff;--c-in:#38bdf8;--c-pre:#2dd4bf;--c-see:#a3e635;--c-col:#fb923c;--c-ai:#a78bfa;--c-out:#f472b6;--sh1:0 1px 2px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.25);--sh2:0 16px 40px rgba(0,0,0,.55);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);overflow-x:hidden;padding-top:env(safe-area-inset-top,0px)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+[hidden]{display:none!important}
+.btn{background:var(--acc);color:var(--accfg);border:0;border-radius:10px;padding:8px 14px;font-weight:800;display:inline-flex;align-items:center;gap:6px;line-height:1.2;transition:filter .15s,transform .1s,box-shadow .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.sec:hover{border-color:var(--acc);filter:none}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.rec{background:var(--bad);color:#fff}
+.btn.go{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.35)}
+.btn.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sp{flex:1}
+h2{font:700 18px/1.2 var(--fd);margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 .muted{font-family:var(--fb);font-weight:600}
+input.txt{border:1.5px solid var(--line);border-radius:10px;padding:7px 11px;background:var(--panel2);min-width:0;outline:none}
+input.txt:focus{border-color:var(--acc)}
+input[type=range]{accent-color:var(--acc)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0;box-shadow:var(--sh1)}
+
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:40;height:var(--hdr);background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));position:relative;flex:none;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.logo::before{content:"";position:absolute;inset:10px 6px;border:3px solid #fff;border-radius:50%/60% 60% 40% 40%}
+.logo::after{content:"";position:absolute;left:14px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--hi)}
+h1{font:800 21px/1 var(--fd);margin:0;white-space:nowrap}
+.brand small{display:block;color:var(--mut);font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.tabs{display:flex;gap:2px;background:var(--panel2);border:1px solid var(--line);padding:3px;border-radius:12px}
+.tab{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-weight:800;color:var(--mut);font-size:14px}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--acc);box-shadow:var(--sh1)}
+.tab:hover{color:var(--acc)}
+.xp{font-weight:800;font-size:13px;background:var(--soft);color:var(--acc);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.iconbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:16px;flex:none}
+.iconbtn:hover{border-color:var(--acc)}
+main{padding:0}
+#v-learn,#v-quiz,#v-badges{max-width:1280px;margin:0 auto;padding:16px}
+
+/* ---------- studio layout ---------- */
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh1);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.pane-h{display:flex;flex-direction:column;gap:0;padding:12px 14px 8px;font:800 16px/1.2 var(--fd)}
+.pane-h .muted{font-family:var(--fb);font-weight:700;font-size:12px}
+.scroll{overflow:auto;min-height:0;flex:1}
+.center{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+
+/* palette */
+.palpane{position:relative;transition:box-shadow .15s,border-color .15s}
+.psearch{margin:0 12px 6px}
+#pal{padding:0 12px 10px}
+.pg h3{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px;font-weight:800}
+.pg h3 i{width:9px;height:9px;border-radius:3px;background:var(--bc)}
+.pg h3 span{margin-left:auto;font-family:var(--fm);font-size:10px;letter-spacing:0;opacity:.7}
+.pitems{display:flex;flex-direction:column;gap:5px}
+.c-in{--bc:var(--c-in)}.c-pre{--bc:var(--c-pre)}.c-see{--bc:var(--c-see)}.c-col{--bc:var(--c-col)}.c-ai{--bc:var(--c-ai)}.c-out{--bc:var(--c-out)}
+.pblk{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:13.5px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;position:relative;line-height:1.2;transition:border-color .12s,transform .12s,background .12s}
+.pblk::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--bc)}
+.pblk:hover{border-color:var(--bc);transform:translateX(2px);background:color-mix(in srgb,var(--bc) 7%,var(--panel))}
+.pblk .bi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--bc) 16%,transparent);font-size:14px;flex:none}
+.pblk .bn{flex:1;min-width:0}
+.pblk .info{border:0;background:transparent;color:var(--mut);border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:800;padding:0;flex:none;opacity:.55}
+.pblk .info:hover{opacity:1;background:var(--soft);color:var(--acc)}
+.binfo{border-top:1px solid var(--line);padding:10px 14px 12px;font-size:13px;background:var(--panel2);max-height:38%;overflow:auto;flex:none}
+.binfo b{font-family:var(--fd);font-size:15px}
+.deltip{position:absolute;inset:0;display:none;place-items:center;text-align:center;font:800 18px/1.3 var(--fd);color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel));border:2.5px dashed var(--bad);border-radius:16px;z-index:5;padding:20px}
+body.dragnode .palpane .deltip{display:grid}
+body.dragnode .palpane.hot .deltip{background:color-mix(in srgb,var(--bad) 22%,var(--panel))}
+
+/* mission strip */
+.mission{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--sh1);flex:none}
+.micon{font-size:28px;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:none}
+.mmeta{min-width:0;flex:1}
+.mname{font:800 21px/1.1 var(--fd);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgoal{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--abg);color:var(--afg);vertical-align:middle}
+.pill.rule{background:var(--rbg);color:var(--rfg)}
+.pill.cat{background:var(--soft);color:var(--acc)}
+.mdetails{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;display:grid;gap:4px;flex:none;box-shadow:var(--sh1)}
+.mdetails b{font-weight:800}
+
+/* board */
+.board{position:relative;flex:1;min-height:0;border-radius:16px;border:1px solid var(--line);background:var(--panel2);overflow:hidden;box-shadow:var(--sh1)}
+#canvas{position:absolute;inset:0;overflow:hidden;background-image:radial-gradient(var(--dot) 1.3px,transparent 1.4px);background-size:22px 22px;touch-action:none;cursor:default}
+#canvas.panning{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#wires{position:absolute;left:-3000px;top:-3000px;width:10000px;height:10000px;overflow:visible;pointer-events:none}
+#nodes{position:absolute;left:0;top:0}
+.tb{position:absolute;top:10px;z-index:6;display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);padding:5px;border-radius:13px;box-shadow:var(--sh1)}
+.tb-l{left:10px}.tb-r{right:10px}
+.tb .sepv{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
+.zoombar{position:absolute;right:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);padding:4px;border-radius:12px;box-shadow:var(--sh1)}
+.zoombar button{border:0;background:transparent;width:30px;height:28px;border-radius:8px;font-weight:800}
+.zoombar button:hover{background:var(--soft);color:var(--acc)}
+#zpct{font:600 12px var(--fm);min-width:44px;text-align:center;color:var(--mut)}
+.legend{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;font-weight:800;color:var(--mut);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);padding:6px 10px;border-radius:12px;max-width:calc(100% - 200px)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;background:var(--bc)}
+.hint{position:absolute;left:50%;bottom:58px;width:max-content;transform:translateX(-50%);z-index:7;background:var(--ink);color:var(--panel);padding:9px 12px 9px 14px;border-radius:12px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:var(--sh2);max-width:calc(100% - 24px)}
+.hint button{border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:8px;padding:3px 9px;font-weight:800;flex:none}
+.emptyb{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;color:var(--mut);font-weight:700;z-index:1}
+.emptyb b{display:block;font:800 22px/1.2 var(--fd);color:var(--ink);margin-bottom:4px}
+
+/* nodes */
+.node{--bc:var(--c-in);position:absolute;left:0;top:0;width:200px;height:60px;display:flex;align-items:center;gap:9px;padding:0 10px 0 12px;background:var(--panel);border:1.5px solid var(--line2);border-radius:14px;box-shadow:var(--sh1);user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none;transition:box-shadow .15s,border-color .15s,opacity .15s}
+.node::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:14px 0 0 14px;background:var(--bc)}
+.node:hover{border-color:var(--bc)}
+.node .nic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--bc) 15%,transparent)}
+.node .nbody{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.node .nmeta{font-size:10.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .nmeta b{color:var(--bc)}
+.node .nname{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.node select{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:7px;padding:1px 4px;font-size:13px;font-weight:700;max-width:100%}
+.node .nx{border:0;background:transparent;color:var(--mut);width:22px;height:22px;border-radius:7px;font-size:11px;padding:0;flex:none;opacity:0;transition:opacity .12s}
+.node:hover .nx,.node.sel .nx{opacity:1}
+.node .nx:hover{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.port{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--panel);border:3px solid var(--bc);z-index:2;cursor:crosshair;transition:transform .12s,background .12s}
+.port::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+.port.in{left:-9px}.port.out{right:-9px;background:var(--bc)}
+.port:hover{transform:scale(1.35)}
+.node.src .port.in{display:none}
+.node.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent),var(--sh1)}
+.node.off{opacity:.62;border-style:dashed}
+.node.off .nmeta i{color:var(--warn);font-style:normal}
+.node.lift{box-shadow:var(--sh2);z-index:5;cursor:grabbing;opacity:.97}
+.node.target{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent)}
+.node.target .port.in{transform:scale(1.4);background:var(--acc);border-color:var(--acc)}
+.node.active{border-color:var(--hi);box-shadow:0 0 0 4px color-mix(in srgb,var(--hi) 45%,transparent),0 0 26px color-mix(in srgb,var(--hi) 55%,transparent)}
+.node.active .nic{animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.node.flash{animation:pop .45s}
+@keyframes pop{0%{box-shadow:0 0 0 12px color-mix(in srgb,var(--bc) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.node.ghost{position:fixed;z-index:200;pointer-events:none;box-shadow:var(--sh2);transform-origin:center;opacity:.95}
+body.dragpal,body.dragpal *{cursor:grabbing!important}
+
+/* wires */
+.wire .whit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+.wire .wline{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-width .12s}
+.wire .wflow{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:2 14;stroke-linecap:round;opacity:0;pointer-events:none}
+.wire:hover .wline{stroke-width:4.5}
+.wire.off .wline{stroke-dasharray:6 6;opacity:.55}
+.wire.sel .wline{stroke-width:5;filter:drop-shadow(0 0 4px var(--acc))}
+.wire.hot .wline{stroke-width:7;stroke:var(--hi)!important;filter:drop-shadow(0 0 6px var(--hi))}
+#canvas.running .wire:not(.off) .wflow,.wire.act .wflow{opacity:.95;animation:flow .6s linear infinite}
+.wire.act .wline{stroke-width:5}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.wtmp{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:7 6;animation:flow .5s linear infinite}
+.wdel{pointer-events:all;cursor:pointer}
+.wdel circle{fill:var(--bad);stroke:var(--panel);stroke-width:2.5}
+.wdel text{fill:#fff;font:800 11px var(--fb);pointer-events:none}
+
+/* status bar */
+.statusbar{display:flex;align-items:flex-start;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--sh1);flex:none;max-height:96px;overflow:auto}
+#pcount{font-weight:800;font-size:12px;white-space:nowrap;background:var(--soft);color:var(--acc);padding:2px 9px;border-radius:999px;margin-top:1px}
+.vlist{margin:0;padding:0;list-style:none;font-size:13px;display:grid;gap:2px;flex:1}
+.vlist li{font-weight:700}.vlist .w{color:var(--warn)}.vlist .ok{color:var(--good)}
+
+/* right side */
+.side .camwrap{padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.side .camwrap h2{margin-bottom:8px}
+.rptabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);flex:none}
+.rptab{border:0;background:transparent;padding:8px 12px;font-weight:800;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.rptab[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.rptab .cnt:empty{display:none}.rptab .cnt{font:600 11px var(--fm);background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 7px}
+.rpbody{padding:12px}
+#tot:empty{display:none}
+#tot{background:var(--soft);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:13px}
+
+</style>
+<style>
+/* camera */
+.views{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;align-items:start}
+canvas.view{width:100%;max-width:100%;aspect-ratio:4/3;border-radius:12px;background:#000;display:block}
+.vwrap{position:relative}
+.vwrap.over canvas{outline:4px dashed var(--hi);outline-offset:2px}
+.vlabel{font-size:12px;font-weight:800;color:var(--mut);margin-top:4px;line-height:1.3}
+.msg{font-size:13px;color:var(--mut);min-height:1.4em;margin:6px 0 0}
+label.btn input{display:none}
+/* teach */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-weight:700;font-size:14px}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.chip.over{outline:3px dashed var(--hi)}
+.chip .n{font-family:var(--fm);font-size:11px;opacity:.85;margin-left:5px}
+.dz{border:2px dashed var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut);margin-top:8px;font-weight:700}
+.dz.over{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;max-height:176px;overflow:auto;margin-top:6px}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;cursor:pointer;display:block;border:2px solid transparent}
+.gallery img:hover{border-color:var(--bad)}
+.stat{display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.stat span:last-child{font-family:var(--fm);text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c-ai);border-radius:4px}
+.sub{border-top:1.5px solid var(--line);margin-top:12px;padding-top:12px}
+.sub h3{margin:0 0 6px;font:700 16px/1.2 var(--fd)}
+input.txt{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--paper);min-width:0}
+input[type=range]{accent-color:var(--acc)}
+/* output */
+#out{min-height:60px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.card .t{font-weight:800}
+.res{display:flex;align-items:center;gap:14px;border:2px solid var(--acc);background:var(--soft)}
+.res .ri{font-size:44px;line-height:1}
+.big{font:800 36px/1.05 var(--fd);overflow-wrap:anywhere}
+.sw{width:64px;height:64px;border-radius:12px;border:2px solid var(--line);flex:none}
+.log{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:600}
+.log canvas{width:72px;border-radius:6px;flex:none}
+.nbrs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.nbr{text-align:center;font-size:11px;width:66px;font-weight:700;line-height:1.2}
+.nbr img{width:66px;border-radius:6px;display:block;margin-bottom:2px}
+.nbr i{font-style:normal;color:var(--mut);font-family:var(--fm);font-size:10px}
+.scrollx{overflow-x:auto;max-width:100%}
+.pixt{border-collapse:collapse;font-family:var(--fm);font-size:9px;margin-top:6px}
+.pixt td{width:42px;height:42px;text-align:center;line-height:1.15;border:1px solid rgba(128,128,128,.25)}
+.warn{color:var(--warn);font-size:13px;font-weight:700}
+.good{color:var(--good)}
+.rules{font-family:var(--fm);font-size:12px;display:grid;gap:3px;margin-top:6px}
+.rules div{padding:3px 8px;border-radius:6px;background:var(--paper)}
+.rules div.hit{background:var(--hi);color:#1b1300;font-weight:700}
+.cm{border-collapse:collapse;font-size:12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.cm th,.cm td{border:1px solid var(--line);padding:4px 7px;text-align:center}
+.cm th{font-weight:800;background:var(--paper)}
+#tot{font-weight:800}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(8,12,26,.6);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 12px 20px;overflow:auto}
+.dlg{background:var(--card);border-radius:18px;max-width:1040px;width:100%;padding:16px;border:1.5px solid var(--line)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
+.mcard{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.mcard:hover{border-color:var(--acc)}
+.mcard.on{border-color:var(--acc);background:var(--soft)}
+.mcard .e{font-size:26px;line-height:1}
+.mcard b{display:block;font-size:14px;line-height:1.25}
+.mcard small{color:var(--mut);font-size:12px;display:block;margin-top:2px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* learn */
+.learn{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:800px){.learn{grid-template-columns:minmax(0,1fr)}}
+.lnav{display:grid;gap:4px}
+.lnav button{text-align:left;border:1.5px solid transparent;background:transparent;border-radius:10px;padding:7px 10px;font-weight:700;display:flex;gap:8px;align-items:center}
+.lnav button:hover{background:var(--soft)}
+.lnav button.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}
+.lnav button .ck{margin-left:auto;color:var(--good);font-size:13px}
+.lesson h3{font:800 30px/1.1 var(--fd);margin:0 0 10px;text-wrap:balance}
+.lesson p,.lesson li{max-width:68ch}
+.lesson .key{background:var(--soft);border-radius:12px;padding:10px 14px;margin:12px 0}
+.lesson table{border-collapse:collapse;font-size:14px}
+.lesson td,.lesson th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.swr{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.swr div{display:flex;align-items:center;gap:8px;font-family:var(--fm);font-size:13px}
+.swr i{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);display:block}
+.wheel{width:160px;height:160px;border-radius:50%;background:conic-gradient(from 90deg,red,yellow,lime,cyan,blue,magenta,red);margin:10px 0;position:relative}
+.wheel::after{content:"";position:absolute;inset:45px;border-radius:50%;background:var(--card)}
+#kpg{width:100%;max-width:520px;border-radius:12px;border:1.5px solid var(--line);display:block;cursor:crosshair;touch-action:manipulation}
+/* quiz + badges */
+.qz{display:grid;gap:12px;max-width:820px}
+.q h4{margin:0 0 8px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;margin-bottom:6px;font-weight:700;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.right{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.opt:disabled{cursor:default}
+.expl{font-size:14px;color:var(--mut);margin-top:4px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bdg{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.bdg .e{font-size:30px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--soft);flex:none}
+.bdg.no{opacity:.5}.bdg.no .e{filter:grayscale(1)}
+.bdg b{display:block}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-weight:800;z-index:95;box-shadow:0 8px 20px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center;transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= v3: full-screen workspace, drawers, models page, camera stage ================= */
+header.top{gap:10px;padding:0 12px}
+.hbtn{height:38px;min-width:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:14px;flex:none;transition:border-color .15s,background .15s,color .15s}
+.hbtn:hover{border-color:var(--acc);color:var(--acc)}
+.hbtn[aria-expanded="true"]{background:var(--soft);border-color:var(--acc);color:var(--acc)}
+.burger{width:18px;height:14px;position:relative;display:inline-block}
+.burger i,.burger::before,.burger::after{content:"";position:absolute;left:0;right:0;height:2.5px;border-radius:2px;background:currentColor;transition:transform .2s,opacity .2s}
+.burger::before{top:0}.burger i{top:5.75px}.burger::after{bottom:0}
+[aria-expanded="true"] .burger::before{transform:translateY(5.75px) rotate(45deg)}
+[aria-expanded="true"] .burger i{opacity:0}
+[aria-expanded="true"] .burger::after{transform:translateY(-5.75px) rotate(-45deg)}
+body:not([data-view="build"]) #camBtn,body:not([data-view="build"]) #menuBtn{opacity:.55}
+.tab .te{margin-right:2px}
+
+/* workspace fills the whole screen */
+.studio{position:relative;height:calc(100vh - var(--hdr) - env(safe-area-inset-top,0px));height:calc(100dvh - var(--hdr) - env(safe-area-inset-top,0px));min-height:420px;overflow:hidden}
+:fullscreen .studio{height:calc(100vh - var(--hdr))}
+.board{position:absolute;inset:10px;border-radius:18px}
+.tb,.statusbar,.zoombar,.hint{transition:left .28s cubic-bezier(.2,.8,.2,1),right .28s cubic-bezier(.2,.8,.2,1)}
+.studio.lopen .tb-l,.studio.lopen .statusbar{left:296px}
+.studio.ropen .tb-r,.studio.ropen .zoombar{right:424px}
+.legend{display:none}
+
+/* drawers */
+.drawer{position:absolute;top:10px;bottom:10px;z-index:20;box-shadow:var(--sh2);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s;border-radius:18px}
+.drawer.left{left:10px;width:276px}
+.drawer.right{right:10px;width:404px}
+.drawer.left:not(.open){transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}
+.drawer.right:not(.open){transform:translateX(calc(100% + 30px));opacity:0;pointer-events:none}
+.dhead{display:flex;align-items:center;gap:8px;padding:12px 12px 6px 14px;flex:none}
+.dhead .t{font:800 17px/1.15 var(--fd)}
+.dhead .muted{display:block;font:700 12px var(--fb)}
+.dclose{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:800;flex:none}
+.dclose:hover{border-color:var(--bad);color:var(--bad)}
+.side .camwrap{padding:4px 12px 10px}
+.side .camwrap h2{display:none}
+
+/* floating status card */
+.statusbar{position:absolute;left:10px;bottom:10px;z-index:6;max-width:min(560px,calc(100% - 220px));max-height:110px;overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:13px;padding:7px 11px}
+.hint{bottom:auto;top:64px}
+
+/* camera-test call to action */
+.btn.cta{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}
+.btn.cta.ready{animation:ready 1.6s ease-in-out infinite}
+@keyframes ready{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 22%,transparent),0 4px 14px color-mix(in srgb,var(--acc) 40%,transparent)}}
+
+/* ---------- Practice Models page ---------- */
+#v-models{max-width:1320px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.mhero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 20px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 12%,var(--panel)),var(--panel) 60%)}
+.mhero .micon{width:84px;height:84px;font-size:46px;border-radius:22px;background:var(--panel);box-shadow:var(--sh1)}
+.mhero .mname{font-size:30px;white-space:normal;margin:4px 0 6px}
+.mhero .mtext{display:grid;gap:4px;font-size:14.5px}
+.mhero .mtext b{font-weight:800}
+.mhero .mact{display:flex;flex-direction:column;gap:8px}
+.mhero .lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+#lib .mgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#lib .mcard{padding:12px;border-radius:14px;transition:transform .12s,border-color .12s,box-shadow .12s}
+#lib .mcard:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
+#lib .mcard .e{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;flex:none}
+@media(max-width:760px){.mhero{grid-template-columns:auto minmax(0,1fr)}.mhero .mact{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.mhero .micon{width:64px;height:64px;font-size:34px}.mhero .mname{font-size:24px}}
+
+/* ---------- Camera Test stage (big screen) ---------- */
+.stage{position:fixed;inset:0;z-index:90;background:radial-gradient(1200px 700px at 30% 20%,#141c38,#05070f 70%);color:#eef2ff;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto;font-family:var(--fb)}
+.stage .muted{color:#9aa6c8}
+.st-top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.st-model{display:flex;align-items:center;gap:10px;min-width:0}
+.st-model .e{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:22px;flex:none}
+.st-model b{font:800 19px/1.1 var(--fd);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-model small{color:#9aa6c8;font-weight:700;font-size:12px}
+#stChain{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;padding:2px;scrollbar-width:none}
+.stc:first-child{margin-left:auto}.stc:last-child{margin-right:auto}
+.hist{display:grid;gap:5px}.hist div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.hist span{color:#9aa6c8;font-family:var(--fm);font-size:11px;margin-left:auto}
+.stc{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#cdd6f4;border:1px solid rgba(255,255,255,.08);transition:background .2s,transform .2s}
+.stc i{font-style:normal}
+.stc.on{background:var(--hi);color:#1b1300;transform:scale(1.08);border-color:transparent}
+.sbtn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#eef2ff;border-radius:12px;padding:9px 14px;font-weight:800;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s,border-color .15s}
+.sbtn:hover{background:rgba(255,255,255,.14)}
+.sbtn:disabled{opacity:.4;cursor:not-allowed}
+.sbtn.pri{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;color:#fff;font-size:17px;padding:12px 26px;box-shadow:0 6px 20px rgba(34,197,94,.35)}
+.sbtn.on{background:#ef4444;border-color:transparent}
+.sbtn.rec{background:#ef4444;border-color:transparent}
+.sbtn input{display:none}
+.st-view{position:relative;display:grid;place-items:center;min-height:0;min-width:0;padding:14px}
+#stCv{border-radius:20px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.55);display:block;max-width:100%}
+.st-view.over #stCv{outline:4px dashed var(--hi);outline-offset:4px}
+.st-pip{position:absolute;left:28px;top:28px;width:min(22%,200px);border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.5);background:#000}
+.st-pip canvas{width:100%;display:block;aspect-ratio:4/3}
+.st-pip span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:800;padding:3px 7px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.st-badge{position:absolute;right:28px;top:28px;display:flex;gap:6px}
+.st-badge span{background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+.st-badge .live{background:#ef4444}
+.banner{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;border-radius:20px;background:rgba(10,14,30,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:calc(100% - 56px)}
+.banner .bi{width:62px;height:62px;border-radius:16px;display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.08);flex:none}
+.banner .bl{font:800 44px/1 var(--fd);overflow-wrap:anywhere}
+.banner .bs{font-size:13px;font-weight:700;color:#b9c3e4;margin-top:4px}
+.banner .bc{margin-left:6px;text-align:center;flex:none}
+.banner .bc b{font:800 22px/1 var(--fm);display:block}
+.banner .bc small{font-size:11px;color:#9aa6c8;font-weight:800}
+.banner.pop{animation:bpop .35s}
+@keyframes bpop{0%{transform:translateX(-50%) scale(.92);opacity:.4}}
+.st-side{grid-row:2/4;grid-column:2;border-left:1px solid rgba(255,255,255,.08);background:rgba(8,11,24,.6);overflow:auto;min-height:0;padding:14px;display:flex;flex-direction:column;gap:12px}
+.st-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px 14px}
+.st-card h3{margin:0 0 8px;font:800 15px/1.2 var(--fd);display:flex;align-items:center;gap:8px}
+.cbar{display:grid;grid-template-columns:minmax(60px,auto) minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;font-weight:800;margin-top:6px}
+.cbar div{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#8b5cf6,#22d3ee);transition:width .4s}
+.cbar span:last-child{font-family:var(--fm);text-align:right}
+.st-chips{display:flex;flex-wrap:wrap;gap:6px}
+.st-chips button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef2ff;border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
+.st-chips button.on{background:#8b93ff;color:#0b1020;border-color:transparent}
+.st-chips button em{font-style:normal;font-family:var(--fm);font-size:11px;opacity:.8;margin-left:5px}
+#stDetails #out{color:var(--ink);background:var(--panel);border-radius:12px;padding:10px;max-height:none}
+#stDetails{display:none}
+#stDetails.open{display:block}
+.st-bot{grid-column:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.st-bot .sep{width:1px;height:28px;background:rgba(255,255,255,.12);margin:0 4px}
+body.stageOn{overflow:hidden}
+@media(max-width:1000px){.stage{display:flex;flex-direction:column;overflow:auto}.st-top{flex-wrap:wrap;padding:8px 10px;gap:8px}.st-top .sbtn{padding:7px 10px;font-size:13px}.st-model small{display:none}.st-model{flex:1}.st-view{flex:none;padding:10px}.st-side{flex:none;border-left:0;overflow:visible}.st-bot{flex:none;gap:6px;padding:10px;order:2}.st-side{order:3}#stFs{font-size:0!important}#stFs::before{content:"⛶";font-size:16px}.st-bot .sbtn{padding:8px 11px;font-size:13px}.st-bot .sbtn.pri{padding:10px 20px;font-size:16px}.st-bot .sep{display:none}.banner .bl{font-size:30px}.banner .bi{width:48px;height:48px;font-size:28px}#stChain{display:none}.st-pip{width:28%;left:20px;top:20px}.st-badge{right:20px;top:20px}}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+ .drawer.left,.drawer.right{width:auto;left:10px;right:10px}
+ .drawer.left{right:auto;width:min(320px,calc(100% - 20px))}
+ .studio.lopen .tb-l,.studio.lopen .statusbar{left:10px}
+ .studio.ropen .tb-r,.studio.ropen .zoombar{right:10px}
+ .statusbar{max-width:calc(100% - 20px);bottom:58px}
+ .deltip{display:none!important}
+}
+@media(max-width:760px){
+ header.top{height:auto;flex-wrap:wrap;padding:8px 10px;gap:8px}
+ .brand small,.brand h1{display:none}
+ .tabs{order:5;width:100%;overflow-x:auto;scrollbar-width:none}
+ .tab{padding:6px 9px;font-size:13px;white-space:nowrap;flex:none}
+ .hbtn .lbl{display:none}
+ :root{--hdr:106px}
+ .tb{flex-wrap:wrap}.tb-l .lbl{display:none}
+ .tb-l{top:auto;bottom:10px}
+ .tb-r .lbl{display:none}
+ .statusbar{bottom:62px}
+ .hint{top:60px}
+}
+
+/* ---------- v4: coach, levels ---------- */
+.coach{margin:10px 12px 2px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel2);display:grid;gap:6px}
+.st-card.coach{margin:0;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09)}
+.chead{display:flex;align-items:center;font:800 14.5px/1.2 var(--fd)}.chead span{margin-left:auto;font:600 11px var(--fm);opacity:.7}
+.cprog{height:5px;border-radius:3px;background:color-mix(in srgb,var(--acc) 16%,transparent);overflow:hidden}.cprog i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:3px;transition:width .4s}
+.cstep{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;opacity:.6}
+.cstep .cn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:color-mix(in srgb,currentColor 14%,transparent);flex:none}
+.cstep .ct{flex:1;min-width:0}
+.cstep.done{opacity:.75}.cstep.done .cn{background:#16a34a;color:#fff}.cstep.done .ct{text-decoration:line-through;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.cstep.next{opacity:1}.cstep.next .cn{background:var(--hi);color:#1b1300}
+.cstep .sbtn{padding:5px 10px;font-size:12px}
+.pill.lv1{background:#dcfce7;color:#166534}.pill.lv2{background:#dbeafe;color:#1e40af}.pill.lv3{background:#ffedd5;color:#9a3412}.pill.lv4{background:#fee2e2;color:#991b1b}
+.lvh{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin-top:10px;padding:8px 12px;border-radius:12px;border-left:5px solid var(--lc);background:color-mix(in srgb,var(--lc) 9%,transparent)}
+.lvh:first-child{margin-top:0}
+.lvh b{font:800 17px/1.2 var(--fd)}.lvh span{font-size:13px;font-weight:700;color:var(--mut)}
+.lvh.lv1{--lc:#16a34a}.lvh.lv2{--lc:#2563eb}.lvh.lv3{--lc:#ea580c}.lvh.lv4{--lc:#dc2626}
+#lib .mcard{position:relative}
+.mcard .tried{color:var(--good);font-weight:800;flex:none}
+.st-pip{cursor:pointer}
+
+</style></head>
+<body>
+<header class="top">
+ <button class="hbtn" id="menuBtn" aria-expanded="false" aria-label="Blocks menu" title="Blocks menu"><span class="burger"><i></i></span><span class="lbl">Blocks</span></button>
+ <div class="brand"><div class="logo" aria-hidden="true"></div><div><h1>AI Vision Studio</h1><small>Build · Connect · Teach · Test</small></div></div>
+ <nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="build" aria-selected="true"><span class="te">🧩</span> Build</button>
+  <button class="tab" role="tab" data-tab="models" id="openLib" aria-selected="false"><span class="te">📚</span> Practice Models</button>
+  <button class="tab" role="tab" data-tab="learn" aria-selected="false"><span class="te">📖</span> Learn</button>
+  <button class="tab" role="tab" data-tab="quiz" aria-selected="false"><span class="te">❓</span> Quiz</button>
+  <button class="tab" role="tab" data-tab="badges" aria-selected="false"><span class="te">🏅</span> Badges</button>
+ </nav>
+ <span class="sp"></span>
+ <span class="xp" id="xp">⭐ 0 / 10</span>
+ <button class="hbtn" id="camBtn" aria-expanded="false" title="Camera, output and teaching panel">📷 <span class="lbl">Camera</span></button>
+ <button class="hbtn" id="fsBtn" aria-label="Full screen" title="Full screen">⛶</button>
+ <button class="hbtn" id="theme" aria-label="Switch light or dark theme" title="Light / dark">🌓</button>
+</header>
+
+<main>
+<section id="v-build"><div class="studio" id="studio">
+ <!-- LEFT: block library -->
+ <aside class="pane palpane drawer left" id="palPane" aria-label="Blocks">
+  <div class="dhead"><div><span class="t">🧩 Blocks</span><span class="muted">drag onto the board · tap to auto-add</span></div><button class="dclose" data-side="left" aria-label="Close blocks menu">✕</button></div>
+  <input class="txt psearch" id="psearch" placeholder="🔎 Search blocks…" aria-label="Search blocks">
+  <div class="scroll"><div id="pal"></div></div>
+  <div class="binfo" id="binfo"><b>Block guide</b><br><span class="muted">Tap the ⓘ on any block, or click a block on the board, to learn what it does.</span></div>
+  <div class="deltip">🗑<br>Drop here to delete</div>
+ </aside>
+
+  <div class="board" id="board">
+   <div id="canvas" aria-label="Pipeline board"><div id="world"><svg id="wires" viewBox="-3000 -3000 10000 10000" xmlns="http://www.w3.org/2000/svg"></svg><div id="nodes"></div></div></div>
+   <div class="emptyb" id="emptyb" hidden><div><b>Your board is empty</b>Drag a 📷 Camera block here to start,<br>then connect more blocks with arrows.</div></div>
+   <div class="tb tb-l">
+    <button class="btn sec sm" id="undo" title="Undo (Ctrl+Z)">↶ <span class="lbl">Undo</span></button>
+    <button class="btn sec sm" id="arrange" title="Tidy up the layout">✨ <span class="lbl">Tidy</span></button>
+    <button class="btn sec sm" id="resetPipe" title="Reset to this model's blocks">↺ <span class="lbl">Reset</span></button>
+    <button class="btn sec sm" id="clr" title="Remove all blocks">🗑 <span class="lbl">Clear</span></button>
+   </div>
+   <div class="tb tb-r">
+    <button class="btn go" id="run">▶ Run</button>
+    <button class="btn sec" id="step">👣 Step</button>
+    <button class="btn sec" id="live">⏺ Live</button>
+    <span class="sepv"></span>
+    <button class="btn cta" id="stageBtn" title="Open the big camera screen">🎥 <span class="lbl">Camera Test</span></button>
+   </div>
+   <div class="hint" id="hint" hidden><span>🔗 Drag from a <b>●</b> dot to another block to draw an arrow. Drop a block <b>onto an arrow</b> to insert it. Click an arrow to delete it.</span><button id="hintX">Got it</button></div>
+   <div class="legend" id="legend"></div>
+   <div class="zoombar"><button id="zout" aria-label="Zoom out">−</button><span id="zpct">100%</span><button id="zin" aria-label="Zoom in">+</button><button id="zfit" aria-label="Fit to screen" title="Fit to screen">⤢</button></div>
+   <div class="statusbar"><span id="pcount"></span><ul class="vlist" id="vlist"></ul></div>
+  </div>
+
+ <!-- RIGHT: camera, output, teach -->
+ <aside class="pane side drawer right" id="sidePane" aria-label="Camera, output and teaching">
+  <div class="dhead"><div><span class="t">📷 Camera &amp; photo</span><span class="muted">show things to your AI</span></div><button class="btn cta sm" id="stageBtn2">🎥 Big screen</button><button class="dclose" data-side="right" aria-label="Close camera panel">✕</button></div>
+  <div class="scroll">
+   <div class="camwrap" id="camPanel">
+    <h2>📷 Camera &amp; photo</h2>
+    <div class="views">
+     <div class="vwrap" id="vwrap"><canvas class="view" id="view" width="240" height="180"></canvas><div class="vlabel">What you show</div></div>
+     <div><canvas class="view" id="aiview" width="240" height="180"></canvas><div class="vlabel">What the AI sees<br><span style="font-weight:600">after Prepare blocks</span></div></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+     <button class="btn sm" id="cam">▶ Start camera</button>
+     <button class="btn sec sm" id="flip" disabled>🔄 Flip</button>
+     <button class="btn sec sm" id="freeze" disabled>❄ Freeze</button>
+     <label class="btn sec sm">🖼 Photo<input id="file" type="file" accept="image/*"></label>
+    </div>
+    <p class="msg" id="cammsg">Tip: you can also drag a photo from your computer onto the camera box.</p>
+   </div>
+
+   <div class="coach" id="coach"></div>
+   <div class="rptabs" role="tablist">
+    <button class="rptab" data-rp="out" aria-selected="true">📤 Output <span id="tot"></span></button>
+    <button class="rptab" data-rp="teach" aria-selected="false">🧠 Teach the AI <span class="cnt" id="tcount"></span></button>
+   </div>
+
+   <div class="rpbody" id="rp-out">
+    <div class="row" style="margin-bottom:8px"><span class="muted">Results from the last run</span><span class="sp"></span><button class="btn sec sm" id="rtot" hidden>Reset total</button></div>
+    <div id="out"><div class="muted">Press ▶ Run to see what your pipeline does. Try 👣 Step to watch the data travel along the arrows.</div></div>
+   </div>
+
+   <div class="rpbody" id="rp-teach" hidden>
+    <div id="teach">
+    <p class="muted" id="teachMsg" hidden></p>
+    <div id="tbody">
+     <div class="chips" id="chips"></div>
+     <div class="row" style="margin-top:10px">
+      <button class="btn" id="hold">🎥 Hold to record</button>
+      <button class="btn sec" id="add1">＋ Add 1</button>
+      <label class="btn sec">📁 Photos<input id="files" type="file" accept="image/*" multiple></label>
+     </div>
+     <div class="dz" id="dz">Drop photos here to teach “<span id="dzName"></span>”</div>
+     <div class="row" style="margin-top:10px"><span class="muted" id="galT"></span><span class="sp"></span><button class="btn sec sm" id="delCls">🗑 Remove class</button></div>
+     <div class="gallery" id="gallery"></div>
+     <div class="sub"><h3>📊 Your data</h3><div id="stats" style="display:grid;gap:5px"></div><p class="warn" id="balance" hidden></p></div>
+     <div class="sub">
+      <h3>🏘 Neighbours (k) = <span id="kval">5</span></h3>
+      <input type="range" id="k" min="1" max="15" step="1" value="5" style="width:100%" aria-label="Number of neighbours">
+      <p class="muted" style="margin:2px 0 0">How many of the most similar examples get to vote. Small k = quick to change its mind. Big k = calmer but can miss small classes.</p>
+     </div>
+     <div class="sub">
+      <h3>🧪 Test my AI</h3>
+      <p class="muted" style="margin:0 0 6px">Hides each example one at a time and checks if the AI can still guess it.</p>
+      <button class="btn" id="test">🧪 Run test</button>
+      <div id="testOut" style="margin-top:8px"></div>
+     </div>
+    </div>
+    <div class="sub">
+     <div class="row"><input class="txt" id="newc" placeholder="New class name, e.g. Pencil" style="flex:1"><button class="btn sec" id="addc">＋ Add class</button></div>
+     <div class="row" style="margin-top:8px"><button class="btn sec sm" id="exp">⬇ Export model</button><label class="btn sec sm">⬆ Import<input id="imp" type="file" accept=".json,application/json"></label><button class="btn sec sm" id="rst">Clear examples</button></div>
+     <p class="muted" style="margin:6px 0 0">Examples and your board layout save automatically in this browser.</p>
+    </div>
+    </div>
+   </div>
+  </div>
+ </aside>
+</div></section>
+
+<!-- PRACTICE MODELS -->
+<section id="v-models" hidden>
+ <div class="panel mhero" id="mcard">
+  <div class="micon" id="mIcon">🎨</div>
+  <div style="min-width:0">
+   <div class="lbl">Now practising</div>
+   <div class="row"><span id="mLv"></span><span class="pill cat" id="mCat"></span><span class="pill" id="mType"></span><span class="muted" id="mNum"></span></div>
+   <p class="mname" id="mName"></p>
+   <div class="mtext"><div>🎯 <b>You will learn:</b> <span id="mGoal"></span></div><div>💡 <b>How to play:</b> <span id="mTip"></span></div><div id="mChRow">🏆 <b>Challenge:</b> <span id="mCh"></span></div></div>
+  </div>
+  <div class="mact"><button class="btn" id="closeLib">🧩 Open in builder</button><button class="btn cta" id="stageBtn3">🎥 Camera Test</button><div class="row" style="flex-wrap:nowrap"><button class="btn sec sm" id="prevM" style="flex:1">← Easier</button><button class="btn sec sm" id="nextM" style="flex:1">Harder →</button></div></div>
+ </div>
+ <div class="panel" id="lib">
+  <div class="row"><h2 style="margin:0">📚 Practice Models <span class="muted">50 projects, ordered from easiest to hardest · pick one to load it into the builder</span></h2></div>
+  <div class="row" style="margin-top:10px"><input class="txt search" id="q" placeholder="🔎 Search: animals, money, digits…" style="flex:1;min-width:200px"></div>
+  <div class="cchips" id="cchips"></div>
+  <div class="mgrid" id="mgrid"></div>
+ </div>
+</section>
+
+<!-- LEARN -->
+<section id="v-learn" hidden>
+ <div class="learn">
+  <div class="panel"><h2>📖 Lessons</h2><div class="lnav" id="lnav"></div></div>
+  <div class="panel lesson" id="lesson"></div>
+ </div>
+</section>
+
+<!-- QUIZ -->
+<section id="v-quiz" hidden>
+ <div class="panel"><h2>❓ AI Vision Quiz <span class="sp"></span><span class="muted" id="qscore"></span><button class="btn sec sm" id="qreset">↺ Start again</button></h2>
+ <div class="qz" id="quiz"></div></div>
+</section>
+
+<!-- BADGES -->
+<section id="v-badges" hidden>
+ <div class="panel"><h2>🏅 Badges <span class="muted">earn them by building, teaching and learning</span></h2><div class="badges" id="badges"></div></div>
+</section>
+</main>
+
+<!-- CAMERA TEST: big screen -->
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Camera test">
+ <div class="st-top">
+  <div class="st-model"><span class="e" id="stIcon"></span><div style="min-width:0"><b id="stName"></b><small>Camera Test · big screen</small></div></div>
+  <div id="stChain"></div>
+  <button class="sbtn" id="stFs">⛶ Full screen</button>
+  <button class="sbtn" id="stClose">✕ Back to builder</button>
+ </div>
+ <div class="st-view" id="stView">
+  <canvas id="stCv" width="960" height="720"></canvas>
+  <div class="st-pip"><canvas id="stAi" width="240" height="180"></canvas><span id="stPipL">What the AI sees</span></div>
+  <div class="st-badge"><span id="stSrc">No camera</span><span class="live" id="stLive" hidden>● LIVE</span></div>
+  <div class="banner" id="stBanner"><div class="bi" id="bIcon">🔮</div><div style="min-width:0"><div class="bl" id="bLabel">Ready</div><div class="bs" id="bSub">Start the camera, then press ▶ Run</div></div><div class="bc" id="bConf" hidden><b></b><small>sure</small></div></div>
+ </div>
+ <div class="st-side">
+  <div class="st-card coach" id="stCoach"></div>
+  <div class="st-card" id="stConfCard" hidden><h3>📈 How sure is the AI?</h3><div id="stConf"></div></div>
+  <div class="st-card" id="stFactCard" hidden><h3>💡 Fun fact</h3><div id="stFact"></div></div>
+  <div class="st-card" id="stTeach" hidden><h3>🧠 Teach while you watch</h3><div class="muted" style="margin-bottom:8px">Pick a class, show it to the camera and hold the button.</div><div class="st-chips" id="stChips"></div><div class="row" style="margin-top:10px"><button class="sbtn" id="stHold">🎥 Hold to add examples</button></div></div>
+  <div class="st-card" id="stHistCard" hidden><h3>🕘 Recent answers</h3><div class="hist" id="stHist"></div></div>
+  <div class="st-card"><h3>🧾 Step-by-step details <span class="sp"></span><button class="sbtn" id="stDet" style="padding:4px 10px;font-size:12px">Show</button></h3><div id="stDetails"></div></div>
+ </div>
+ <div class="st-bot">
+  <button class="sbtn" id="stCam">▶ Start camera</button>
+  <button class="sbtn" id="stFlip" disabled>🔄 Flip</button>
+  <button class="sbtn" id="stFreeze" disabled>❄ Freeze</button>
+  <label class="sbtn">🖼 Photo<input id="stFile" type="file" accept="image/*"></label>
+  <span class="sep"></span>
+  <button class="sbtn pri" id="stRun">▶ Run</button>
+  <button class="sbtn" id="stStep">👣 Step</button>
+  <button class="sbtn" id="stLiveBtn">⏺ Live</button>
+  <button class="sbtn" id="stSwap" title="Swap the big picture with what the AI sees">🔀 AI view</button>
+ </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const W=240,H=180;
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mkc(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c}
+function cx2(c){return c.getContext("2d",{willReadFrequently:true})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* ================= BLOCKS ================= */
+/* ================= BLOCKS ================= */
+const CATS=[["in","Input"],["pre","Prepare"],["see","Vision tools"],["col","Colour & rules"],["ai","AI brain"],["out","Output"]];
+const RANK={in:0,pre:1,see:2,col:3,ai:4,out:5};
+const BL={
+ cam:{n:"Camera",i:"📷",c:"in",d:"Takes a picture from the webcam. To a computer, a picture is a grid of tiny dots called pixels."},
+ up:{n:"Photo",i:"🖼",c:"in",d:"Uses a photo you uploaded or dropped on the camera box instead of the live camera."},
+ prep:{n:"Resize & Normalise",i:"🧹",c:"pre",d:"Makes every picture the same size (240×180) and scales colour numbers from 0–255 down to 0–1, so the AI compares pictures fairly."},
+ mir:{n:"Mirror",i:"🪞",c:"pre",d:"Flips the picture left ↔ right, like looking in a mirror. Handy for the front camera."},
+ circ:{n:"Centre Circle",i:"🎯",c:"pre",d:"Tells colour blocks to look only inside the circle in the middle. Hold your object there."},
+ gray:{n:"Grayscale",i:"⚫",c:"pre",d:"Removes colour. Each pixel becomes one brightness number: 0.3×Red + 0.59×Green + 0.11×Blue (our eyes see green as brightest)."},
+ blur:{n:"Blur",i:"💧",c:"pre",d:"Averages every pixel with its 8 neighbours. This wipes away noise — tiny random speckles from the camera."},
+ thr:{n:"Black & White",i:"◐",c:"pre",d:"Threshold: pixels brighter than average turn white, darker ones turn black. Perfect for drawings, digits and letters."},
+ edge:{n:"Edge Finder",i:"✏️",c:"see",d:"Finds places where brightness changes quickly — the outlines of things. It uses a famous maths trick called the Sobel filter."},
+ pix:{n:"Pixel Peek",i:"🔬",c:"see",d:"Zooms into the middle and shows the real Red, Green, Blue numbers the computer reads."},
+ hist:{n:"Colour Histogram",i:"📊",c:"see",d:"Counts how many pixels are dark or bright in red, green and blue. It is like a fingerprint of the picture's colours."},
+ light:{n:"Brightness Meter",i:"☀️",c:"see",d:"Averages all pixels to decide if the scene is Dark, Dim or Bright."},
+ mot:{n:"Motion Detector",i:"🏃",c:"see",d:"Compares this picture with the previous one. If many pixels changed, something moved. Works best in Live mode."},
+ hsv:{n:"RGB → HSV",i:"🎨",c:"col",d:"Turns Red, Green, Blue into Hue (which colour, 0–360°), Saturation (how strong) and Value (how bright)."},
+ det:{n:"Detect Colour",i:"🔍",c:"col",d:"A rule written by people: hue 0–15° is Red, 40–70° is Yellow, and so on. No learning — just rules."},
+ cnt:{n:"Count by Colour",i:"🔢",c:"col",d:"Finds blobs (groups of touching pixels with the same colour) and counts them."},
+ rule:{n:"Traffic Rule",i:"🚦",c:"col",d:"An IF-THEN rule: IF the colour is Red THEN say STOP. Robots and self-driving cars use many rules like this."},
+ train:{n:"Train AI",i:"🧠",c:"ai",d:"Gets your labelled examples ready. Our AI is called k-Nearest Neighbours: it remembers every example as a list of 320 numbers."},
+ pred:{n:"Predict",i:"🔮",c:"ai",d:"Turns the new picture into 320 numbers, finds the k most similar examples, and lets them vote on the answer."},
+ name:{n:"Show Name",i:"🏷",c:"out",d:"Shows the answer in big letters."},
+ box:{n:"Colour Box",i:"🟦",c:"out",d:"Shows a square filled with the colour that was found."},
+ conf:{n:"Confidence %",i:"📈",c:"out",d:"Shows how sure the AI is. 100% means every nearest example voted for the same answer."},
+ info:{n:"Fun Fact",i:"💡",c:"out",d:"Shows a fact about the answer, so you learn something new every time."},
+ lang:{n:"Language",i:"🌐",c:"out",d:"Shows and speaks the answer in English, Telugu or Hindi."},
+ speak:{n:"Speak",i:"🔊",c:"out",d:"Text-to-speech: the computer reads the answer out loud."},
+ tot:{n:"Add to Total",i:"➕",c:"out",d:"Adds up money (₹) each time you press Run. Great for counting coins and notes."}
+};
+
+/* ================= WORDS & FACTS ================= */
+const TR={Red:["ఎరుపు","लाल"],Blue:["నీలం","नीला"],Green:["ఆకుపచ్చ","हरा"],Yellow:["పసుపు","पीला"],Orange:["నారింజ","नारंगी"],Purple:["ఊదా","बैंगनी"],Black:["నలుపు","काला"],White:["తెలుపు","सफेद"],
+Cat:["పిల్లి","बिल्ली"],Dog:["కుక్క","कुत्ता"],Cow:["ఆవు","गाय"],Elephant:["ఏనుగు","हाथी"],Lion:["సింహం","शेर"],Horse:["గుర్రం","घोड़ा"],Goat:["మేక","बकरी"],Tiger:["పులి","बाघ"],Monkey:["కోతి","बंदर"],Fish:["చేప","मछली"],Duck:["బాతు","बतख"],Hen:["కోడి","मुर्गी"],Bear:["ఎలుగుబంటి","भालू"],Giraffe:["జిరాఫీ","जिराफ़"],
+Parrot:["చిలుక","तोता"],Peacock:["నెమలి","मोर"],Crow:["కాకి","कौआ"],Pigeon:["పావురం","कबूतर"],Sparrow:["పిచ్చుక","गौरैया"],Butterfly:["సీతాకోకచిలుక","तितली"],Ant:["చీమ","चींटी"],Bee:["తేనెటీగ","मधुमक्खी"],Spider:["సాలీడు","मकड़ी"],Turtle:["తాబేలు","कछुआ"],Crab:["పీత","केकड़ा"],
+Rose:["గులాబీ","गुलाब"],Sunflower:["పొద్దుతిరుగుడు","सूरजमुखी"],Lotus:["తామర","कमल"],Marigold:["బంతిపువ్వు","गेंदा"],Jasmine:["మల్లె","चमेली"],
+Apple:["ఆపిల్","सेब"],Banana:["అరటిపండు","केला"],Mango:["మామిడి","आम"],Orange_:["నారింజ","संतरा"],Grapes:["ద్రాక్ష","अंगूर"],Watermelon:["పుచ్చకాయ","तरबूज"],Pineapple:["అనాసపండు","अनानास"],Papaya:["బొప్పాయి","पपीता"],Guava:["జామ","अमरूद"],Pomegranate:["దానిమ్మ","अनार"],
+Tomato:["టమాటా","टमाटर"],Potato:["బంగాళాదుంప","आलू"],Onion:["ఉల్లిపాయ","प्याज"],Carrot:["క్యారెట్","गाजर"],Brinjal:["వంకాయ","बैंगन"],Chilli:["మిరపకాయ","मिर्च"],Cabbage:["క్యాబేజీ","पत्तागोभी"],Peas:["బఠానీలు","मटर"],
+Rice:["బియ్యం","चावल"],Wheat:["గోధుమ","गेहूँ"],Car:["కారు","कार"],Bus:["బస్సు","बस"],Bike:["బైక్","बाइक"],Cycle:["సైకిల్","साइकिल"],Auto:["ఆటో","ऑटो"],Train:["రైలు","ट्रेन"],Tractor:["ట్రాక్టర్","ट्रैक्टर"],
+Pen:["పెన్ను","पेन"],Pencil:["పెన్సిల్","पेंसिल"],Eraser:["రబ్బరు","रबड़"],Book:["పుస్తకం","किताब"],Scissors:["కత్తెర","कैंची"],Circle:["వృత్తం","गोला"],Square:["చతురస్రం","वर्ग"],Triangle:["త్రిభుజం","त्रिकोण"],Star:["నక్షత్రం","तारा"],
+Sun:["సూర్యుడు","सूरज"],Moon:["చంద్రుడు","चाँद"],Earth:["భూమి","पृथ्वी"],Eye:["కన్ను","आँख"],Ear:["చెవి","कान"],Nose:["ముక్కు","नाक"],Hand:["చేయి","हाथ"],Foot:["పాదం","पैर"],
+Happy:["సంతోషం","खुश"],Sad:["విచారం","उदास"],Flute:["వేణువు","बांसुरी"],Plastic:["ప్లాస్టిక్","प्लास्टिक"],Paper:["కాగితం","कागज़"],Glass:["గాజు","कांच"],Rock:["రాయి","पत्थर"],
+Bright:["వెలుతురు","उजाला"],Dim:["మసక","धुंधला"],Dark:["చీకటి","अंधेरा"],Moving:["కదులుతోంది","हिल रहा है"],Still:["నిశ్చలం","स्थिर"],STOP:["ఆగు","रुको"],WAIT:["వేచి ఉండు","इंतज़ार करो"],GO:["వెళ్ళు","चलो"]};
+const FACT={
+Red:"Red light has the longest wavelength our eyes can see.",Blue:"The sky looks blue because air scatters blue sunlight the most.",Green:"Plants are green because of chlorophyll, which helps them make food.",Yellow:"Yellow looks like the brightest colour to our eyes.",Orange:"Orange is what you see when red and yellow light mix.",Purple:"Purple mixes red and blue light.",Black:"Black things soak up almost all light — that is why they get hot in the sun.",White:"White light holds all the colours of the rainbow.",
+Bright:"In bright light your pupils shrink to protect your eyes.",Dim:"In dim light cameras slow down to collect more light, so pictures blur.",Dark:"In the dark, cameras add 'noise' — tiny coloured speckles.",Moving:"Security cameras and wildlife cameras use motion detection to save battery.",Still:"Nothing moved: the two frames are almost the same numbers.",
+STOP:"Red means STOP: wait until the light changes.",WAIT:"Yellow means get ready: the light is about to change.",GO:"Green means GO — but always look both ways first!",
+Cat:"Mammal · Cats sleep 12–16 hours a day.",Dog:"Mammal · A dog's nose is thousands of times better at smelling than ours.",Cow:"Mammal · A cow's stomach has four parts.",Goat:"Mammal · Goats are great climbers and give milk.",Hen:"Bird · A hen can lay about 300 eggs a year.",Horse:"Mammal · Horses can sleep standing up.",
+Lion:"Mammal · A lion's roar can be heard 8 km away.",Tiger:"Mammal · India's national animal; every tiger's stripes are unique, like fingerprints.",Elephant:"Mammal · The biggest land animal, with a trunk of about 40,000 muscles.",Monkey:"Mammal · Monkeys are clever and live in groups called troops.",Bear:"Mammal · Bears have an amazing sense of smell.",Giraffe:"Mammal · The tallest animal; its tongue is about 50 cm long.",
+Parrot:"Bird · Parrots can copy human words.",Peacock:"Bird · India's national bird; only the male has the big colourful tail.",Crow:"Bird · Crows are very clever and can even use tools.",Pigeon:"Bird · Pigeons can find their way home from hundreds of km away.",Sparrow:"Bird · House sparrows live near people; their numbers are falling in big cities.",Duck:"Bird · Ducks have waterproof feathers.",
+Butterfly:"Insect · Butterflies taste with their feet!",Ant:"Insect · An ant can lift many times its own weight.",Bee:"Insect · Bees carry pollen that helps flowers turn into fruits.",Ladybug:"Insect · Ladybugs eat tiny pests that harm plants.",Spider:"Not an insect! Spiders have 8 legs; insects have 6.",
+Fish:"Fish · Fish breathe underwater using gills.",Turtle:"Reptile · Sea turtles have lived on Earth for over 100 million years.",Octopus:"An octopus has 3 hearts and 8 arms.",Crab:"Crabs walk sideways and wear a hard shell.",Starfish:"Not a fish! A starfish can regrow a lost arm.",Dolphin:"Mammal · Dolphins breathe air and talk with clicks and whistles.",
+Rose:"Roses have been grown in gardens for thousands of years.",Sunflower:"Young sunflowers turn to follow the Sun across the sky.",Lotus:"India's national flower; it grows in mud but stays clean.",Marigold:"Used in garlands; its smell keeps some pests away.",Jasmine:"Its sweet smell is strongest in the evening.",
+"Round leaf":"Lotus leaves are round and water rolls right off them.","Long leaf":"Grass, maize and banana have long leaves with straight (parallel) veins.","Needle leaf":"Pine trees have needle leaves that save water in cold places.","Heart leaf":"Peepal and betel leaves are heart-shaped.","Hand leaf":"Papaya and castor leaves look like an open hand.",
+Healthy:"Green leaves mean the plant is busy making food by photosynthesis.",Dry:"This plant needs water! Dry leaves turn brown and crispy.",Yellow_:"Yellow leaves can mean too much water or too few nutrients.",
+Sunny:"Sunlight takes about 8 minutes to reach Earth.",Cloudy:"Clouds are made of tiny drops of water or ice.",Rainy:"Rain falls when tiny cloud drops join together and get heavy.",Night:"At night, your side of Earth is facing away from the Sun.",
+Apple:"Rich in fibre and vitamin C.",Banana:"Gives quick energy and potassium.",Mango:"India's national fruit, full of vitamins A and C.",Orange_:"A great source of vitamin C.",Grapes:"Grapes contain helpful antioxidants; dried grapes are raisins.",Watermelon:"About 92% water — great for hot days.",Pineapple:"Rich in vitamin C and helps digestion.",Papaya:"Full of vitamin A and good for your tummy.",Guava:"Has more vitamin C than an orange!",Pomegranate:"Each fruit can hold hundreds of juicy seeds.",
+Tomato:"Botanically a fruit! Has vitamin C and lycopene.",Potato:"A tuber that grows under the soil.",Onion:"Cutting it releases a gas that makes eyes water.",Carrot:"Rich in vitamin A, good for your eyes.",Brinjal:"Also called eggplant; it is full of fibre.",Chilli:"A chemical called capsaicin makes it spicy.",Cabbage:"Its leaves grow tightly into a ball.",Peas:"Green peas grow inside pods.",
+"Healthy food":"Fruits, vegetables, dal and milk help you grow strong.","Junk food":"High in sugar, salt or oil — fine sometimes, not every day.",
+Idli:"Steamed, so it needs no oil; made from rice and urad dal.",Dosa:"A thin, crispy pancake made from fermented batter.",Samosa:"A fried pastry with a spicy potato filling.",Jalebi:"Sweet spirals soaked in sugar syrup.",Vada:"A crunchy doughnut-shaped snack made from lentils.",Roti:"A flatbread made from wheat flour.",
+Raw:"Green banana: hard and starchy, used for cooking.",Ripe:"Yellow banana: the starch has turned into sugar.",Overripe:"Brown spots mean very sweet — perfect for a banana shake!",
+Rice:"Rice is eaten by more than half the people in the world.",Wheat:"Wheat is ground into atta to make roti.",Dal:"Lentils are full of protein.",Rajma:"Kidney beans — shaped like a kidney!",Chana:"Chickpeas; ground chana makes besan flour.",
+Pen:"Used for writing with ink.",Pencil:"Pencil 'lead' is really graphite, not lead.",Eraser:"The first erasers were made of rubber from trees.",Sharpener:"It shaves wood off the pencil with a small sharp blade.",Scale:"A school scale is usually 15 cm or 30 cm long.",Book:"Pages full of stories and knowledge.",
+Circle:"A round shape with no corners.",Square:"4 equal sides and 4 right angles.",Triangle:"3 sides and 3 corners; its angles add up to 180°.",Star:"A shape with points, often 5.",Rectangle:"4 sides, opposite sides equal, 4 right angles.",Heart:"A symbol of love — a real heart looks quite different!",
+"0":"Zero as a number was first used in ancient India.","1":"Any number times 1 stays the same.","2":"2 is the only even prime number.","3":"A triangle has 3 sides.","4":"A square has 4 sides.","5":"You have 5 fingers on each hand.","6":"A honeycomb cell has 6 sides (a hexagon).","7":"There are 7 days in a week and 7 colours in a rainbow.","8":"An octopus has 8 arms.","9":"The digits of any multiple of 9 add up to a multiple of 9.",
+A:"A is the first letter of the English alphabet.",B:"B is for Ball and Book.",C:"C is for Cat and Circle.",D:"D is for Dog and Duck.",E:"E is the most used letter in English.",
+"0 fingers":"A closed fist means zero.","1 finger":"We count in tens because we have 10 fingers!","2 fingers":"Two fingers can also mean 'peace' or 'victory'.","3 fingers":"Different countries count on fingers in different ways.","4 fingers":"Your thumb is not counted as a finger by some people.","5 fingers":"An open hand: 5! Two hands make 10.",
+"1 dot":"Opposite faces of a dice always add up to 7.","2 dots":"Opposite 2 is the 5.","3 dots":"Opposite 3 is the 4.","4 dots":"Opposite 4 is the 3.","5 dots":"Opposite 5 is the 2.","6 dots":"Opposite 6 is the 1.",
+Sun:"A star! About 109 Earths would fit across it.",Moon:"Earth's natural satellite; it shines by reflecting sunlight.",Earth:"The only planet we know of with life.",Mars:"The red planet — coloured by rusty iron dust.",Jupiter:"The biggest planet, with a giant storm called the Great Red Spot.",Saturn:"Famous for its beautiful rings of ice and rock.",
+"New moon":"The Moon is between Earth and Sun, so its lit side faces away from us.",Crescent:"A thin curved slice of the Moon.","Half moon":"We see half of the lit side — called a quarter moon.",Gibbous:"More than half lit, but not full yet.","Full moon":"Earth is between the Sun and Moon, so the whole face is lit.",
+Beaker:"A glass cup with marks to measure liquids.","Test tube":"A thin glass tube for small experiments.",Magnet:"Attracts iron and has a North and a South pole.",Magnifier:"A convex lens that makes things look bigger.",Thermometer:"Measures temperature; body temperature is about 37 °C.",
+Solid:"Has a fixed shape — like ice or a stone.",Liquid:"Takes the shape of its container — like water.",Gas:"Spreads out to fill any space — like steam or air.",
+Living:"Living things grow, breathe, need food and have young ones.","Non-living":"Non-living things do not grow or breathe by themselves.",
+Eye:"Your eye works like a camera: the lens focuses light onto the back of the eye.",Ear:"The smallest bone in your body is inside your ear.",Nose:"Your nose can tell apart a huge number of smells.",Hand:"Each hand has 27 bones.",Foot:"Each foot has 26 bones.",
+Rock:"Rock beats scissors.",Paper:"Paper beats rock. Recycling paper also saves trees!",Scissors:"Scissors beat paper. Always carry real scissors pointing down.",
+"Thumbs up":"Means 'good' or 'OK' in many countries.","Thumbs down":"Means 'not good'.",Wave:"A wave says hello or goodbye.",
+Happy:"Smiling uses muscles around your mouth and your eyes.",Sad:"It is OK to feel sad. Talking to someone you trust helps.",Surprised:"Eyebrows go up and the mouth opens.",Angry:"Taking slow deep breaths helps calm anger.",Sleepy:"Children need about 9–11 hours of sleep every night.",
+Mask:"Masks catch tiny droplets that can carry germs.","No mask":"Wear a mask when you are ill or in crowded places if asked.",
+Straight:"Sitting straight protects your back and helps you breathe well.",Slouching:"Bending for a long time can hurt your neck and back. Sit up!",
+"Stop sign":"A red octagon: stop completely and look.","Zebra crossing":"Cross the road only at the zebra crossing.","School zone":"Drivers must slow down near schools.","No entry":"A red circle with a white bar: vehicles must not enter.","Speed limit":"The number shows the highest speed allowed in km/h.",
+Helmet:"A helmet greatly lowers the chance of a serious head injury.","No helmet":"Riding without a helmet is unsafe and against the law.",
+Car:"Road vehicle · Usually has 4 wheels.",Bus:"Road vehicle · Carries many people at once.",Bike:"Two-wheeler · Runs on an engine.",Cycle:"Two-wheeler · Powered by your legs, zero pollution!",Auto:"Three-wheeler · A common taxi in India.",Train:"Indian Railways is one of the largest railway networks in the world.",Tractor:"A farm vehicle with big back wheels for pulling ploughs.",
+Plastic:"Plastic takes hundreds of years to break down — recycle it!",Metal:"Metal cans can be recycled again and again.",Glass:"Glass can be melted and reused forever.","Food waste":"It can become compost, which feeds plants.",
+"Taj Mahal":"Agra · Built by Shah Jahan in white marble.",Charminar:"Hyderabad · Built in 1591; its name means 'four towers'.","India Gate":"Delhi · A memorial for Indian soldiers.","Qutub Minar":"Delhi · A brick tower about 73 m tall.","Red Fort":"Delhi · The Prime Minister raises the flag here on Independence Day.",
+Guitar:"Most guitars have 6 strings.",Drum:"Makes sound when its skin vibrates.",Flute:"Sound comes from air vibrating inside the tube.",Tabla:"A pair of Indian drums played with fingers and palms.",Keyboard:"Each key plays a different musical note.",Veena:"An ancient Indian string instrument.",
+Football:"The most popular sport in the world.","Cricket ball":"Made of cork, wrapped in string and covered in leather.",Basketball:"Basketball was invented in 1891 using a peach basket.","Tennis ball":"Its fuzzy cover helps it fly steadily.",Shuttlecock:"Used in badminton; a smash can fly over 400 km/h."
+};
+const HEX={Red:"#e53935",Blue:"#1e66f5",Green:"#2e9e44",Yellow:"#f6d32d",Orange:"#f57c00",Purple:"#8e44ad",Black:"#111111",White:"#f5f5f5"};
+
+/* ================= 50 MODELS ================= */
+const DEF=["cam","prep","train","pred","name","conf","info","lang","speak"];
+const GR=["cam","prep","gray","train","pred","name","conf","info","speak"];
+const BW=["cam","prep","gray","thr","train","pred","name","conf","info","speak"];
+const MODELS={},MKEYS=[];
+function m(k,i,n,cat,c,t,g,b,ch){MODELS[k]={k,i,n,cat,c:c?c.split(","):[],t,g,b:b||DEF,rule:!c,ch};MKEYS.push(k)}
+const R="Rules & Pixels",NA="Nature",FO="Food",SC="School & Maths",SI="Science & Space",ME="Me & My Body",WO="World & Safety",CR="Create";
+m("col","🎨","Colour Identifier",R,"","Hold a coloured object inside the centre circle and press Run.","How RGB numbers become HSV, and how simple rules name colours.",["cam","prep","circ","hsv","det","name","box","info","lang","speak"],"Find something for every colour: Red, Orange, Yellow, Green, Blue, Purple.");
+m("ccount","🔢","Colour Counter",R,"","Put a few coloured caps or blocks on white paper and press Run.","How computers find 'blobs' of touching pixels and count them.",["cam","prep","cnt","speak"],"Can you trick it? Put two red blocks touching each other.");
+m("light","☀️","Light Meter",R,"","Cover the camera with your hand, then point it at a window.","Brightness is just the average of all the pixel numbers.",["cam","prep","gray","light","name","info","lang","speak"],"Find a place in your classroom that is exactly 'Dim'.");
+m("edge","✏️","Edge Vision",R,"","Watch the 'What the AI sees' screen: outlines glow white.","Edges are where brightness changes quickly — AI uses them to find shapes.",["cam","prep","gray","blur","edge","pix"],"Remove the Blur block. What happens to the edges?");
+m("pixel","🔬","Pixel Explorer",R,"","Point the camera at something colourful and read the numbers.","A picture is only a grid of numbers from 0 to 255.",["cam","prep","pix","hsv","box"],"Find a pixel where all three numbers are above 200. What colour is it?");
+m("motion","🏃","Motion Alarm",R,"","Turn on Live mode, keep still, then wave your hand!","Comparing two frames: lots of changed pixels means movement.",["cam","prep","gray","blur","mot","name","lang","speak"],"Move so slowly that the alarm does not notice you.");
+m("traffic","🚦","Traffic Light Robot",R,"","Show a red, yellow or green paper circle in the centre.","Joining colour detection with an IF-THEN rule, like a robot car.",["cam","prep","circ","hsv","det","rule","name","box","info","lang","speak"],"Use Live mode and switch colours fast like a real signal.");
+m("hist","📊","Colour Fingerprint",R,"","Compare the histogram of a dark corner and a bright sky.","A histogram counts how many pixels have each brightness.",["cam","prep","hist","hsv","box"],"Make the red line peak on the right side. What did you show?");
+m("farm","🐄","Farm & Pet Animals",NA,"Cat,Dog,Cow,Goat,Hen,Horse","Use toys or pictures on a phone. Collect 15+ examples for each.","Making your first image classifier: label, train, predict.");
+m("wild","🦁","Wild Animals",NA,"Lion,Tiger,Elephant,Monkey,Bear,Giraffe","Tiger stripes and giraffe spots are patterns the AI can learn.","Patterns and colours help AI tell similar animals apart.");
+m("birds","🦚","Birds of India",NA,"Parrot,Peacock,Crow,Pigeon,Sparrow,Duck","Show bird pictures from books or a phone.","When shapes are similar, colour becomes the AI's best clue.");
+m("insects","🐞","Bugs & Insects",NA,"Butterfly,Ant,Bee,Ladybug,Spider","Use big pictures — small things must fill the camera.","Why AI struggles when the object is tiny in the picture.");
+m("sea","🐙","Sea Animals",NA,"Fish,Turtle,Octopus,Crab,Starfish,Dolphin","Use pictures or toys. Try a blue background for all of them!","How the background can confuse an AI (all sea pictures are blue).");
+m("flowers","🌻","Flowers",NA,"Rose,Sunflower,Lotus,Marigold,Jasmine","Real flowers from the garden work best.","Colour histograms help sort flowers.");
+m("leaves","🍃","Leaf Shapes",NA,"Round leaf,Long leaf,Needle leaf,Heart leaf,Hand leaf","Put each leaf on white paper. Grayscale makes the AI focus on shape.","When everything is green, the AI must use shape and edges.",GR);
+m("plant","🪴","Plant Doctor",NA,"Healthy,Dry,Yellow","Show healthy, dry and yellow leaves.","Farmers use AI like this to spot sick crops early.");
+m("sky","⛅","Sky & Weather",NA,"Sunny,Cloudy,Rainy,Night","Point at the sky through a window or use weather photos.","Brightness and colour can describe the weather.");
+m("fruits","🍎","Fruit Finder",FO,"Apple,Banana,Mango,Orange,Grapes,Watermelon,Pineapple,Papaya,Guava,Pomegranate","Train with real fruits, then switch the 🌐 Language block to Telugu or Hindi.","More classes need more examples to stay accurate.");
+m("veg","🥕","Vegetable Market",FO,"Tomato,Potato,Onion,Carrot,Brinjal,Chilli,Cabbage,Peas","Collect 15+ examples per vegetable from different angles.","Turning and moving objects gives the AI variety.");
+m("healthy","🥗","Healthy or Junk",FO,"Healthy food,Junk food","Show packets and plates of food.","One class can hold many different-looking things.");
+m("indian","🍛","Indian Foods",FO,"Idli,Dosa,Samosa,Jalebi,Vada,Roti","Use photos of food. Idli and Vada look similar — add extra examples!","What to do when two classes look almost the same.");
+m("ripe","🍌","Banana Ripeness",FO,"Raw,Ripe,Overripe","Show a green, a yellow and a spotty banana.","AI can measure quality, not just names. Shops use this!");
+m("grains","🌾","Grains & Pulses",FO,"Rice,Wheat,Dal,Rajma,Chana","Pour a small heap on a plate and fill the camera with it.","Texture (tiny repeating patterns) is a clue for AI.");
+m("objects","✏️","School Objects",SC,"Pen,Pencil,Eraser,Sharpener,Scale,Book","Use a plain desk as background.","A plain background helps the AI focus on the object.");
+m("shapes","🔷","Shape Detective",SC,"Circle,Square,Triangle,Star,Rectangle,Heart","Draw big shapes with a dark pen on white paper.","Black & White blocks remove colour so only shape matters.",BW);
+m("digits","🔢","Handwritten Digits",SC,"0,1,2,3,4,5,6,7,8,9","Write big digits with a marker. Ask friends to write too!","Real AIs learned to read digits like this (the famous MNIST project).",BW,"Teach it with your handwriting, then test with a friend's.");
+m("letters","🔤","Letters A–E",SC,"A,B,C,D,E","Write big capital letters on paper.","Handwriting varies — variety in examples makes AI smarter.",BW);
+m("dice","🎲","Dice Reader",SC,"1 dot,2 dots,3 dots,4 dots,5 dots,6 dots","Hold a dice close to the camera on a plain table.","Counting dots by looking at the whole pattern.",BW,"Make a game: roll, show, and let the AI add up your score.");
+m("fingers","✋","Finger Counting",SC,"0 fingers,1 finger,2 fingers,3 fingers,4 fingers,5 fingers","Hold your hand in front of a plain wall.","Gestures let us control computers without touching them.");
+m("coins","🪙","Coin Counter",SC,"₹1,₹2,₹5,₹10,₹20","Show coins one at a time and press Run. The total adds up!","Teaching AI to count money, like a shop machine.",["cam","prep","gray","train","pred","name","conf","speak","tot"]);
+m("currency","💵","Currency Notes",SC,"₹10,₹20,₹50,₹100,₹200,₹500","Each note has its own colour. Teach 10+ examples per note.","Apps that help blind people know which note they hold work like this.",["cam","prep","train","pred","name","conf","info","speak","tot"]);
+m("planets","🪐","Sun, Moon & Planets",SI,"Sun,Moon,Earth,Mars,Jupiter,Saturn","Use pictures from your science book.","Scientists use AI to find new planets and galaxies in telescope photos.");
+m("moon","🌙","Moon Phases",SI,"New moon,Crescent,Half moon,Gibbous,Full moon","Draw the phases on black paper with white chalk, or use pictures.","Shape matters more than colour here.",GR);
+m("lab","🧪","Science Lab Kit",SI,"Beaker,Test tube,Magnet,Magnifier,Thermometer","Visit your science lab, or use pictures.","AI can help label equipment for new students.");
+m("matter","🧊","States of Matter",SI,"Solid,Liquid,Gas","Show ice, water and steam pictures.","Sorting ideas, not just objects: one class can contain many things.");
+m("living","🌱","Living or Non-living",SI,"Living,Non-living","Show plants, pets, stones, bottles…","Big ideas need many varied examples.");
+m("body","👂","Body Parts",SI,"Eye,Ear,Nose,Hand,Foot","Point the camera at your own eye, ear, nose…","Close-up pictures need the object to fill the frame.");
+m("rps","✊","Rock Paper Scissors",ME,"Rock,Paper,Scissors","Show your hand clearly in front of a plain wall.","Gesture recognition, used in games and smart TVs.",DEF,"Play against a friend: let the AI be the referee.");
+m("thumbs","👍","Thumbs Up / Down",ME,"Thumbs up,Thumbs down,Wave","Use Live mode and change your hand sign.","Hand signals as a way to give commands.");
+m("emotions","😊","Emotion Faces",ME,"Happy,Sad,Surprised,Angry,Sleepy","Draw emoji faces on paper, or make faces yourself.","Why reading feelings is hard for AI — and why it can be unfair.");
+m("mask","😷","Mask Check",ME,"Mask,No mask","Ask friends before taking their picture.","Teach with many different people so it works for everyone.");
+m("posture","🪑","Posture Coach",ME,"Straight,Slouching","Sit at your desk with the camera to your side.","AI can help us build healthy habits.");
+m("signs","🛑","Road Signs",WO,"Stop sign,Zebra crossing,School zone,No entry,Speed limit","Draw road signs on paper or use pictures.","Self-driving cars must read signs correctly every time.");
+m("helmet","⛑️","Helmet Check",WO,"Helmet,No helmet","Use a toy figure or pictures of riders.","Traffic cameras use AI to check road safety.");
+m("vehicles","🚗","Vehicles",WO,"Car,Bus,Bike,Cycle,Auto,Train,Tractor","Use toy vehicles or pictures. Keep the vehicle in the middle.","Traffic AI counts vehicles to plan roads.");
+m("waste","♻️","Waste Sorter",WO,"Plastic,Paper,Metal,Glass,Food waste","Use clean empty packets, bottles and cans.","Recycling plants use AI cameras to sort rubbish.");
+m("monuments","🕌","Indian Monuments",WO,"Taj Mahal,Charminar,India Gate,Qutub Minar,Red Fort","Use pictures from books or postcards.","Photo apps use AI to tell you where a picture was taken.");
+m("music","🎸","Music Instruments",WO,"Guitar,Drum,Flute,Tabla,Keyboard,Veena","Pictures or real instruments both work.","Long thin things (flute) vs round things (drum): shape clues.");
+m("sports","⚽","Sports Balls",WO,"Football,Cricket ball,Basketball,Tennis ball,Shuttlecock","Hold each ball in the middle of the camera.","Sports cameras use AI to track the ball.");
+m("custom","✨","My Own AI",CR,"","Add your own classes below (like Phone, Bag, Nothing), then teach each one!","Designing your own AI from scratch.",["cam","prep","train","pred","name","conf","speak"],"Add a 'Nothing' class so the AI can say when no object is there.");
+MODELS.custom.rule=false;
+const AICH="Get 90% or more in 🧪 Test my AI with at least 10 examples per class.";
+
+/* ---------- more Telugu / Hindi words, difficulty levels, low → high order ---------- */
+Object.assign(TR,{Ladybug:["ఆరుద్ర పురుగు","लेडीबग"],Octopus:["ఆక్టోపస్","ऑक्टोपस"],Starfish:["నక్షత్ర చేప","तारा मछली"],Dolphin:["డాల్ఫిన్","डॉल्फ़िन"],
+"Round leaf":["గుండ్రని ఆకు","गोल पत्ता"],"Long leaf":["పొడవైన ఆకు","लंबा पत्ता"],"Needle leaf":["సూది ఆకు","सुई जैसा पत्ता"],"Heart leaf":["హృదయాకార ఆకు","दिल जैसा पत्ता"],"Hand leaf":["చేతి ఆకారపు ఆకు","हाथ जैसा पत्ता"],
+Healthy:["ఆరోగ్యంగా ఉంది","स्वस्थ"],Dry:["ఎండిపోయింది","सूखा"],Sunny:["ఎండ","धूप"],Cloudy:["మేఘావృతం","बादल"],Rainy:["వర్షం","बारिश"],Night:["రాత్రి","रात"],
+"Healthy food":["ఆరోగ్యకరమైన ఆహారం","सेहतमंद खाना"],"Junk food":["జంక్ ఫుడ్","जंक फ़ूड"],Idli:["ఇడ్లీ","इडली"],Dosa:["దోశ","डोसा"],Samosa:["సమోసా","समोसा"],Jalebi:["జిలేబి","जलेबी"],Vada:["వడ","वड़ा"],Roti:["రొట్టె","रोटी"],
+Raw:["పచ్చిది","कच्चा"],Ripe:["పండింది","पका"],Overripe:["బాగా పండిపోయింది","ज़्यादा पका"],Dal:["పప్పు","दाल"],Rajma:["రాజ్మా","राजमा"],Chana:["శనగలు","चना"],
+Sharpener:["షార్పనర్","शार्पनर"],Scale:["స్కేలు","स्केल"],Rectangle:["దీర్ఘచతురస్రం","आयत"],Heart:["హృదయం","दिल"],
+"0":["సున్నా","शून्य"],"1":["ఒకటి","एक"],"2":["రెండు","दो"],"3":["మూడు","तीन"],"4":["నాలుగు","चार"],"5":["ఐదు","पाँच"],"6":["ఆరు","छह"],"7":["ఏడు","सात"],"8":["ఎనిమిది","आठ"],"9":["తొమ్మిది","नौ"],
+A:["ఏ","ए"],B:["బీ","बी"],C:["సీ","सी"],D:["డీ","डी"],E:["ఈ","ई"],
+"1 dot":["ఒక చుక్క","एक बिंदी"],"2 dots":["రెండు చుక్కలు","दो बिंदियाँ"],"3 dots":["మూడు చుక్కలు","तीन बिंदियाँ"],"4 dots":["నాలుగు చుక్కలు","चार बिंदियाँ"],"5 dots":["ఐదు చుక్కలు","पाँच बिंदियाँ"],"6 dots":["ఆరు చుక్కలు","छह बिंदियाँ"],
+"0 fingers":["సున్నా వేళ్ళు","शून्य उंगलियाँ"],"1 finger":["ఒక వేలు","एक उंगली"],"2 fingers":["రెండు వేళ్ళు","दो उंगलियाँ"],"3 fingers":["మూడు వేళ్ళు","तीन उंगलियाँ"],"4 fingers":["నాలుగు వేళ్ళు","चार उंगलियाँ"],"5 fingers":["ఐదు వేళ్ళు","पाँच उंगलियाँ"],
+Mars:["అంగారకుడు","मंगल"],Jupiter:["గురుడు","बृहस्पति"],Saturn:["శని","शनि"],"New moon":["అమావాస్య","अमावस्या"],Crescent:["నెలవంక","बालचंद्र"],"Half moon":["అర్ధ చంద్రుడు","आधा चाँद"],Gibbous:["ముప్పావు చంద్రుడు","पौना चाँद"],"Full moon":["పౌర్ణమి","पूर्णिमा"],
+Beaker:["బీకరు","बीकर"],"Test tube":["పరీక్ష నాళిక","परखनली"],Magnet:["అయస్కాంతం","चुंबक"],Magnifier:["భూతద్దం","आवर्धक लेंस"],Thermometer:["థర్మామీటర్","थर्मामीटर"],
+Solid:["ఘన పదార్థం","ठोस"],Liquid:["ద్రవం","द्रव"],Gas:["వాయువు","गैस"],Living:["సజీవి","सजीव"],"Non-living":["నిర్జీవి","निर्जीव"],
+"Thumbs up":["బాగుంది","बहुत बढ़िया"],"Thumbs down":["బాగోలేదు","अच्छा नहीं"],Wave:["చేయి ఊపడం","हाथ हिलाना"],Surprised:["ఆశ్చర్యం","हैरान"],Angry:["కోపం","गुस्सा"],Sleepy:["నిద్ర వస్తోంది","नींद आ रही है"],
+Mask:["మాస్క్ ఉంది","मास्क है"],"No mask":["మాస్క్ లేదు","मास्क नहीं"],Straight:["నిటారుగా","सीधा"],Slouching:["వంగి కూర్చున్నారు","झुककर बैठे हैं"],
+"Stop sign":["ఆగుము గుర్తు","रुकिए का चिह्न"],"Zebra crossing":["జీబ్రా క్రాసింగ్","ज़ेबरा क्रॉसिंग"],"School zone":["పాఠశాల ప్రాంతం","स्कूल क्षेत्र"],"No entry":["ప్రవేశం లేదు","प्रवेश निषेध"],"Speed limit":["వేగ పరిమితి","गति सीमा"],
+Helmet:["హెల్మెట్ ఉంది","हेलमेट है"],"No helmet":["హెల్మెట్ లేదు","हेलमेट नहीं"],Metal:["లోహం","धातु"],"Food waste":["ఆహార వ్యర్థాలు","खाने का कचरा"],
+"Taj Mahal":["తాజ్ మహల్","ताज महल"],Charminar:["చార్మినార్","चारमीनार"],"India Gate":["ఇండియా గేట్","इंडिया गेट"],"Qutub Minar":["కుతుబ్ మినార్","क़ुतुब मीनार"],"Red Fort":["ఎర్రకోట","लाल क़िला"],
+Guitar:["గిటార్","गिटार"],Drum:["డ్రమ్","ढोल"],Tabla:["తబలా","तबला"],Keyboard:["కీబోర్డ్","कीबोर्ड"],Veena:["వీణ","वीणा"],
+Football:["ఫుట్‌బాల్","फ़ुटबॉल"],"Cricket ball":["క్రికెట్ బంతి","क्रिकेट की गेंद"],Basketball:["బాస్కెట్‌బాల్","बास्केटबॉल"],"Tennis ball":["టెన్నిస్ బంతి","टेनिस की गेंद"],Shuttlecock:["షటిల్ కాక్","शटलकॉक"],
+"No signal":["సిగ్నల్ లేదు","कोई सिग्नल नहीं"]});
+const RUP={en:"rupees",te:"రూపాయలు",hi:"रुपये"},TOTW={en:"Total",te:"మొత్తం",hi:"कुल"};
+const LV=[null,["🟢","Level 1 · Starter","Rules only — no teaching needed"],["🔵","Level 2 · Easy","Teach 2–3 classes"],["🟠","Level 3 · Medium","Teach 4–6 classes"],["🔴","Level 4 · Expert","Many classes, or design your own"]];
+MKEYS.forEach(k=>{const M=MODELS[k],n=M.c.length;M.lv=k==="custom"?4:M.rule?1:n<=3?2:n<=6?3:4;M.sc=M.lv*1000+(M.rule?M.b.length*10:n*10+M.b.length)+(k==="custom"?900:0)});
+MKEYS.sort((a,b)=>MODELS[a].sc-MODELS[b].sc);
+
+/* ---------- speech that works in English, Telugu and Hindi ---------- */
+let VOICES=[];const voiceWarned={};
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+if(window.speechSynthesis){loadVoices();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",loadVoices)}
+function voiceFor(code){const c=code.toLowerCase(),p=c.split("-")[0],L=v=>(v.lang||"").toLowerCase().replace("_","-");return VOICES.find(v=>L(v)===c)||VOICES.find(v=>L(v).split("-")[0]===p)||null}
+/* Telugu letters map one-to-one onto Devanagari, so a Hindi voice can read Telugu words aloud */
+function te2dev(s){const fix={0x90E:0x90F,0x912:0x913,0x946:0x947,0x94A:0x94B};return s.replace(/[ఀ-౿]/g,ch=>{const c=ch.charCodeAt(0)-0x300;return String.fromCharCode(fix[c]||c)})}
+function say(tx,lang){if(!window.speechSynthesis||!tx)return;if(!VOICES.length)loadVoices();
+ let code={en:"en-IN",te:"te-IN",hi:"hi-IN"}[lang]||"en-IN",v=voiceFor(code),note="";
+ if(lang==="te"&&!v){const h=voiceFor("hi-IN");if(h){tx=te2dev(tx);v=h;code="hi-IN";note="No Telugu voice on this device, so the Hindi voice is reading the Telugu words."}else note="This device has no Telugu voice. Add Telugu in your system's language / speech settings, or use Chrome on Android."}
+ else if(lang==="hi"&&!v)note="This device has no Hindi voice. Add Hindi in your system's language / speech settings.";
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tx);u.lang=code;if(v)u.voice=v;u.rate=.9;setTimeout(()=>{try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},70)}catch(e){}
+ if(note&&!voiceWarned[lang]){voiceWarned[lang]=1;setTimeout(()=>toast("🔊 "+note),300)}}
+
+/* ================= STATE ================= */
+let blocks=[],nid=1,classes=[],data={},sel=null,curK="col",selId=null,K=5,total=0,undoStack=[];
+let prog=store.get("aivs2_prog")||{b:{},tried:{},read:{}};
+prog.b=prog.b||{};prog.tried=prog.tried||{};prog.read=prog.read||{};
+function nb(t,p){return{id:nid++,t,p:p||"en",x:0,y:0}}
+function has(t){return blocks.some(b=>b.t===t)}
+function saveProg(){store.set("aivs2_prog",prog)}
+
+
+/* ================= TOAST ================= */
+let toastT=null;
+function toast(s){const t=$("toast");t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+
+/* ================= BADGES ================= */
+const BADGES=[["first","🌱","First example","Add your first training example"],["fifty","📸","Data collector","Collect 50 examples in one model"],["three","🧠","Trainer","Teach 3 or more classes"],["pred","🔮","Fortune teller","Make your first AI prediction"],["test","🧪","Scientist","Test your AI's accuracy"],["acc","🎯","Sharp shooter","Score 90%+ accuracy with 3+ classes"],["explore","🧭","Explorer","Try 5 different models"],["builder","🧩","Builder","Run a pipeline with 8+ blocks"],["learn","📖","Bookworm","Read 5 lessons"],["quiz","🏆","Quiz master","Score 8 or more in the quiz"]];
+function award(k){if(prog.b[k])return;prog.b[k]=Date.now();saveProg();const b=BADGES.find(x=>x[0]===k);toast("🏅 Badge earned: "+b[1]+" "+b[2]);renderBadges()}
+function renderBadges(){const g=$("badges");g.innerHTML="";let n=0;BADGES.forEach(b=>{const on=!!prog.b[b[0]];if(on)n++;g.appendChild(el("div","bdg"+(on?"":" no"),`<div class="e">${b[1]}</div><div><b>${b[2]}</b><span class="muted">${b[3]}</span>${on?'<br><span class="good" style="font-size:12px;font-weight:800">✔ Earned</span>':""}</div>`))});$("xp").textContent="⭐ "+n+" / "+BADGES.length}
+
+/* ================= PALETTE ================= */
+const CATN=Object.fromEntries(CATS);
+function buildPalette(){const P=$("pal");P.innerHTML="";const q=($("psearch").value||"").trim().toLowerCase();
+ CATS.forEach(([c,label])=>{const ts=Object.keys(BL).filter(t=>BL[t].c===c&&(!q||(BL[t].n+" "+BL[t].d+" "+label).toLowerCase().includes(q)));if(!ts.length)return;
+  const g=el("div","pg c-"+c);g.appendChild(el("h3",null,`<i></i>${label}<span>${ts.length}</span>`));const it=el("div","pitems");
+  ts.forEach(t=>{const B=BL[t];const d=el("div","pblk c-"+c,`<span class="bi">${B.i}</span><span class="bn">${B.n}</span>`);d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label","Add "+B.n);d.title="Drag onto the board, or tap to add";
+   const inf=el("button","info","ⓘ");inf.type="button";inf.setAttribute("aria-label","What does "+B.n+" do?");inf.onpointerdown=e=>e.stopPropagation();inf.onclick=e=>{e.stopPropagation();showInfo(t)};d.appendChild(inf);
+   d.onpointerdown=e=>palDown(e,t);d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();addBlock(t)}};it.appendChild(d)});
+  g.appendChild(it);P.appendChild(g)});
+ if(!P.children.length)P.appendChild(el("p","muted","No blocks match."))}
+$("psearch").oninput=buildPalette;
+function showInfo(t){const B=BL[t];$("binfo").innerHTML=`<b>${B.i} ${B.n}</b> <span class="pill cat">${CATN[B.c]}</span><br>${B.d}`}
+$("legend").innerHTML=CATS.map(([c,l])=>`<span class="c-${c}"><i></i>${l}</span>`).join("");
+
+/* ================= GRAPH EDITOR ================= */
+const NW=200,NH=60;
+let nodes=[],links=[],VP={x:30,y:70,z:1},selLink=null,needsFit=false,hotLink=null,magnet=null,tmpWire=null,act=null;
+const cvs=$("canvas"),world=$("world"),wires=$("wires"),nlayer=$("nodes");
+const nodeById=id=>nodes.find(n=>n.id===id);
+const outOf=id=>links.find(l=>l.a===id), inOf=id=>links.find(l=>l.b===id);
+const pOut=n=>[n.x+NW,n.y+NH/2], pIn=n=>[n.x,n.y+NH/2];
+const isIn=t=>BL[t].c==="in";
+
+/* The pipeline that runs = the chain of arrows starting at an input block */
+function derive(){let best=[],bs=-1;
+ nodes.filter(n=>!inOf(n.id)).forEach(h=>{const ch=[];let c=h,g=0;while(c&&g++<999){ch.push(c);const l=outOf(c.id);c=l?nodeById(l.b):null}
+  const sc=(isIn(ch[0].t)?1e4:0)+ch.length*10+(outOf(h.id)?1:0);if(sc>bs){bs=sc;best=ch}});
+ blocks=best}
+
+function snapshot(){undoStack.push(JSON.stringify({nodes,links}));if(undoStack.length>60)undoStack.shift()}
+function undo(){if(!undoStack.length){toast("Nothing to undo");return}const s=JSON.parse(undoStack.pop());nodes=s.nodes;links=s.links;nodes.forEach(n=>nid=Math.max(nid,n.id+1));selId=null;selLink=null;render();toast("↶ Undone")}
+
+/* ---------- wire geometry ---------- */
+function ctrl(x1,y1,x2,y2){const dx=x2-x1,dy=Math.abs(y2-y1);let c=Math.max(40,Math.abs(dx)*.45);if(dx<30)c=Math.min(240,80+dy*.3+Math.abs(dx)*.12);return[x1+c,y1,x2-c,y2]}
+/* forward arrows are smooth curves; arrows that go back to the next row use a tidy "return lane" */
+const back=(x1,y1,x2,y2)=>x2<x1+30&&Math.abs(y2-y1)>NH*.8;
+const laneY=(y1,y2)=>y2>y1?(y1+y2)/2:Math.max(y1,y2)+NH;
+function cub(p0,p1,p2,p3,t){const u=1-t;return[u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]]}
+function wpath(x1,y1,x2,y2){if(back(x1,y1,x2,y2)){const m=laneY(y1,y2),r=Math.min(46,Math.abs(m-y1));return`M${x1} ${y1}C${x1+r*1.4} ${y1} ${x1+r*1.4} ${m} ${x1} ${m}L${x2} ${m}C${x2-r*1.4} ${m} ${x2-r*1.4} ${y2} ${x2} ${y2}`}
+ const[a,b,c,d]=ctrl(x1,y1,x2,y2);return`M${x1} ${y1}C${a} ${b} ${c} ${d} ${x2} ${y2}`}
+function bez(x1,y1,x2,y2,t){if(back(x1,y1,x2,y2)){const m=laneY(y1,y2),r=Math.min(46,Math.abs(m-y1));
+  if(t<.2)return cub([x1,y1],[x1+r*1.4,y1],[x1+r*1.4,m],[x1,m],t/.2);if(t>.8)return cub([x2,m],[x2-r*1.4,m],[x2-r*1.4,y2],[x2,y2],(t-.8)/.2);const k=(t-.2)/.6;return[x1+(x2-x1)*k,m]}
+ const[a,b,c,d]=ctrl(x1,y1,x2,y2);return cub([x1,y1],[a,b],[c,d],[x2,y2],t)}
+function wireNear(x,y,skip){let best=null,bd=30;for(const l of links){if(l.a===skip||l.b===skip)continue;const A=nodeById(l.a),B=nodeById(l.b);if(!A||!B)continue;const[x1,y1]=pOut(A),[x2,y2]=pIn(B);
+ for(let i=1;i<40;i++){const[p,q]=bez(x1,y1,x2,y2,i/40),d=Math.hypot(p-x,q-y);if(d<bd){bd=d;best=l}}}return best}
+
+function drawWires(){
+ const on=new Set(blocks.map(b=>b.id));
+ let h="<defs>"+CATS.map(([c])=>`<marker id="ah-${c}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" markerUnits="strokeWidth" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--c-${c})"/></marker>`).join("")+`<marker id="ah-tmp" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" markerUnits="strokeWidth" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--acc)"/></marker></defs>`;
+ links.forEach(l=>{const A=nodeById(l.a),B=nodeById(l.b);if(!A||!B)return;const c=BL[A.t].c,[x1,y1]=pOut(A),[x2,y2]=pIn(B),d=wpath(x1+8,y1,x2-11,y2);
+  h+=`<g class="wire${on.has(l.a)&&on.has(l.b)?"":" off"}${l===selLink?" sel":""}${l===hotLink?" hot":""}" data-a="${l.a}" data-b="${l.b}"><path class="whit" d="${d}"/><path class="wline" d="${d}" style="stroke:var(--c-${c})" marker-end="url(#ah-${c})"/><path class="wflow" d="${d}"/>`;
+  if(l===selLink){const[mx,my]=bez(x1,y1,x2,y2,.5);h+=`<g class="wdel" transform="translate(${mx} ${my})"><circle r="12"/><text y="4" text-anchor="middle">✕</text></g>`}
+  h+="</g>"});
+ if(tmpWire){const[x1,y1,x2,y2]=tmpWire;h+=`<path class="wtmp" d="${wpath(x1+8,y1,x2-11,y2)}" marker-end="url(#ah-tmp)"/>`}
+ wires.innerHTML=h}
+
+/* ---------- nodes ---------- */
+function nodeHTML(n,step){const B=BL[n.t];return`<span class="port in" data-port="in" title="Arrows come in here"></span><span class="nic">${B.i}</span><span class="nbody"><span class="nmeta">${step?"<b>Step "+step+"</b>":"<i>⚠ not linked</i>"} · ${CATN[B.c]}</span><span class="nname">${B.n}</span></span><button class="nx" type="button" aria-label="Remove ${B.n}" title="Remove">✕</button><span class="port out" data-port="out" title="Drag to connect"></span>`}
+let saveG=null;
+function saveGraph(){clearTimeout(saveG);saveG=setTimeout(()=>store.set("aivs3_g_"+curK,{nodes,links}),300)}
+function render(){
+ derive();const order=new Map(blocks.map((b,i)=>[b.id,i+1]));
+ nlayer.innerHTML="";
+ nodes.forEach(n=>{const B=BL[n.t];const d=el("div","node c-"+B.c+(n.id===selId?" sel":"")+(order.has(n.id)?"":" off")+(isIn(n.t)?" src":""),nodeHTML(n,order.get(n.id)));
+  d.dataset.id=n.id;d.tabIndex=0;d.setAttribute("aria-label",B.n+(order.has(n.id)?", step "+order.get(n.id):", not connected"));d.style.transform=`translate(${n.x}px,${n.y}px)`;
+  if(n.t==="lang"){const s=el("select");s.setAttribute("aria-label","Language");[["en","English"],["te","తెలుగు"],["hi","हिन्दी"]].forEach(o=>{const op=el("option",null,o[1]);op.value=o[0];if(n.p===o[0])op.selected=true;s.appendChild(op)});s.onpointerdown=e=>e.stopPropagation();s.onchange=()=>{n.p=s.value;saveGraph();say({en:"Hello! I will speak English.",te:"నమస్తే! నేను తెలుగులో మాట్లాడతాను.",hi:"नमस्ते! मैं हिंदी में बोलूँगा."}[n.p],n.p)};d.querySelector(".nname").replaceChildren(s)}
+  nlayer.appendChild(d)});
+ drawWires();
+ $("emptyb").hidden=nodes.length>0;
+ const off=nodes.length-blocks.length;
+ $("pcount").textContent=blocks.length?blocks.length+" step"+(blocks.length>1?"s":"")+" linked":"No pipeline";
+ validate();
+ if(off){const v=$("vlist"),ok=v.querySelector(".ok");if(ok)ok.remove();v.insertAdjacentHTML("afterbegin",`<li class="w">⚠ ${off} block${off>1?"s are":" is"} not connected, so ${off>1?"they":"it"} will be skipped. Drag from a ● dot to link ${off>1?"them":"it"} in.</li>`)}
+ saveGraph()}
+function flash(id){const e=nlayer.querySelector('[data-id="'+id+'"]');if(e){e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash")}}
+function setActive(id){document.querySelectorAll("#stChain .stc").forEach(e=>e.classList.toggle("on",+e.dataset.id===id));nlayer.querySelectorAll(".node").forEach(e=>e.classList.toggle("active",+e.dataset.id===id));wires.querySelectorAll(".wire").forEach(g=>g.classList.toggle("act",+g.dataset.b===id))}
+
+/* ---------- editing operations ---------- */
+function detach(n){const i=inOf(n.id),o=outOf(n.id);links=links.filter(l=>l.a!==n.id&&l.b!==n.id);if(i&&o)links.push({a:i.a,b:o.b})}
+function connect(A,B){if(A.id===B.id)return false;
+ if(isIn(B.t)){toast("📷 Input blocks start the pipeline — arrows can't go into them");return false}
+ let c=B,g=0;while(c&&g++<999){if(c.id===A.id){toast("🔁 That arrow would make a loop");return false}const l=outOf(c.id);c=l?nodeById(l.b):null}
+ links=links.filter(l=>l.a!==A.id&&l.b!==B.id);links.push({a:A.id,b:B.id});return true}
+function insertInto(l,n){if(isIn(n.t))return false;detach(n);const cur=links.find(x=>x.a===l.a&&x.b===l.b);if(!cur)return false;links=links.filter(x=>x!==cur);links.push({a:cur.a,b:n.id},{a:n.id,b:cur.b});return true}
+function deleteNode(id,noSnap){const n=nodeById(id);if(!n)return;if(!noSnap)snapshot();detach(n);nodes=nodes.filter(x=>x!==n);if(selId===id)selId=null;selLink=null;render();toast("Removed "+BL[n.t].n+" · Undo with ↶")}
+function removeLink(l){if(!l)return;snapshot();links=links.filter(x=>!(x.a===l.a&&x.b===l.b));selLink=null;render();toast("Arrow removed")}
+function smartIndex(t){const r=RANK[BL[t].c];let idx=0;blocks.forEach((b,i)=>{if(RANK[BL[b.t].c]<=r)idx=i+1});return idx}
+function addBlock(t){snapshot();derive();const i=smartIndex(t),n=nb(t),prev=blocks[i-1],next=blocks[i];
+ const lp=prev&&blocks[blocks.length-1];n.x=lp?lp.x+NW+56:40;n.y=lp?lp.y:40;nodes.push(n);
+ if(prev&&next){links=links.filter(l=>!(l.a===prev.id&&l.b===next.id));links.push({a:prev.id,b:n.id},{a:n.id,b:next.id})}
+ else if(prev)links.push({a:prev.id,b:n.id});
+ else if(next&&!isIn(next.t))links.push({a:n.id,b:next.id});
+ selId=n.id;selLink=null;render();showInfo(t);autoLayout(true);flash(n.id)}
+
+/* ---------- layout & viewport ---------- */
+function layoutTargets(){derive();const gx=60,gy=58,cw=NW+gx,rh=NH+gy;const cw0=cvs.clientWidth||900,cols=cw0<700?2:Math.max(3,Math.min(5,Math.floor((cw0-40)/(cw*.9))));const T=new Map();
+ blocks.forEach((b,i)=>T.set(b.id,[30+(i%cols)*cw,30+Math.floor(i/cols)*rh]));
+ const rows=Math.ceil(blocks.length/cols);let k=0;nodes.forEach(n=>{if(T.has(n.id))return;T.set(n.id,[30+(k%cols)*cw,30+(rows+(rows?.5:0))*rh+Math.floor(k/cols)*rh]);k++});return T}
+let twR=null;
+function autoLayout(anim){const T=layoutTargets();
+ if(!anim){nodes.forEach(n=>{const p=T.get(n.id);n.x=p[0];n.y=p[1]});return}
+ cancelAnimationFrame(twR);const F=new Map(nodes.map(n=>[n.id,[n.x,n.y]])),t0=performance.now();
+ const step=now=>{const k=Math.min(1,(now-t0)/380),e=1-Math.pow(1-k,3);nodes.forEach(n=>{const a=F.get(n.id),b=T.get(n.id);if(!a||!b)return;n.x=a[0]+(b[0]-a[0])*e;n.y=a[1]+(b[1]-a[1])*e;const d=nlayer.querySelector('[data-id="'+n.id+'"]');if(d)d.style.transform=`translate(${n.x}px,${n.y}px)`});drawWires();
+  if(k<1)twR=requestAnimationFrame(step);else{saveGraph();fitView(true)}};twR=requestAnimationFrame(step)}
+function applyVP(){world.style.transform=`translate(${VP.x}px,${VP.y}px) scale(${VP.z})`;const g=22*VP.z;cvs.style.backgroundSize=`${g}px ${g}px`;cvs.style.backgroundPosition=`${VP.x}px ${VP.y}px`;$("zpct").textContent=Math.round(VP.z*100)+"%"}
+function bounds(){if(!nodes.length)return null;let a=1e9,b=1e9,c=-1e9,d=-1e9;nodes.forEach(n=>{a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x+NW);d=Math.max(d,n.y+NH)});return[a,b,c,d]}
+function fitView(ifNeeded){const w=cvs.clientWidth,h=cvs.clientHeight,[iL,iR]=insets();if(!w||!h){needsFit=true;return}needsFit=false;const B=bounds();
+ const pt=66,pb=54,px=20;if(B){B[0]-=60;B[2]+=60}if(!B){VP={x:30,y:pt,z:1};applyVP();return}
+ if(ifNeeded){const L=B[0]*VP.z+VP.x,T=B[1]*VP.z+VP.y,R=B[2]*VP.z+VP.x,D=B[3]*VP.z+VP.y;if(L>=iL+12&&T>=pt-14&&R<=w-iR-12&&D<=h-pb+10)return}
+ const bw=B[2]-B[0],bh=B[3]-B[1],z=Math.max(.35,Math.min(1.1,Math.min((w-iL-iR-px*2)/bw,(h-pt-pb)/bh)));
+ VP.z=z;VP.x=iL+((w-iL-iR)-bw*z)/2-B[0]*z;VP.y=pt+((h-pt-pb)-bh*z)/2-B[1]*z;applyVP()}
+function zoomAt(f,mx,my){const z0=VP.z,z=Math.max(.3,Math.min(2,z0*f));if(mx==null){mx=cvs.clientWidth/2;my=cvs.clientHeight/2}VP.x=mx-(mx-VP.x)*z/z0;VP.y=my-(my-VP.y)*z/z0;VP.z=z;applyVP()}
+$("zin").onclick=()=>zoomAt(1.2);$("zout").onclick=()=>zoomAt(1/1.2);$("zfit").onclick=()=>fitView(false);
+$("arrange").onclick=()=>{snapshot();autoLayout(true);setTimeout(()=>fitView(false),400)};
+cvs.addEventListener("wheel",e=>{e.preventDefault();if(e.shiftKey){VP.x-=e.deltaY;applyVP();return}const r=cvs.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+new ResizeObserver(()=>{if(needsFit)fitView(false)}).observe(cvs);
+
+/* ---------- pointer interactions ---------- */
+function toWorld(cx,cy){const r=cvs.getBoundingClientRect();return[(cx-r.left-VP.x)/VP.z,(cy-r.top-VP.y)/VP.z]}
+function inR(r,x,y,pad){return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad}
+function nodeAt(cx,cy){const e=document.elementFromPoint(cx,cy);const ne=e&&e.closest&&e.closest("#nodes .node");return ne?nodeById(+ne.dataset.id):null}
+function clearAssist(){hotLink=null;magnet=null;tmpWire=null}
+function dropAssist(n){clearAssist();const free=!inOf(n.id)&&!outOf(n.id);
+ if(free&&!isIn(n.t)){hotLink=wireNear(n.x+NW/2,n.y+NH/2,n.id);if(hotLink)return}
+ let best=null,bd=85;const[ix,iy]=pIn(n),[ox,oy]=pOut(n);
+ if(!inOf(n.id)&&!isIn(n.t))nodes.forEach(m=>{if(m.id===n.id||outOf(m.id))return;const[x,y]=pOut(m),d=Math.hypot(x-ix,y-iy);if(d<bd){bd=d;best={a:m,b:n}}});
+ if(!outOf(n.id))nodes.forEach(m=>{if(m.id===n.id||inOf(m.id)||isIn(m.t))return;const[x,y]=pIn(m),d=Math.hypot(x-ox,y-oy);if(d<bd){bd=d;best={a:n,b:m}}});
+ if(best){magnet=best;tmpWire=[...pOut(best.a),...pIn(best.b)]}}
+function markTarget(n){nlayer.querySelectorAll(".node.target").forEach(e=>e.classList.remove("target"));if(n){const e=nlayer.querySelector('[data-id="'+n.id+'"]');if(e)e.classList.add("target")}}
+function edgePan(e){const r=cvs.getBoundingClientRect(),m=36,s=10;let dx=0,dy=0;if(e.clientX<r.left+m)dx=s;else if(e.clientX>r.right-m)dx=-s;if(e.clientY<r.top+m)dy=s;else if(e.clientY>r.bottom-m)dy=-s;if(dx||dy){VP.x+=dx;VP.y+=dy;applyVP()}return dx||dy}
+function palDown(e,t){if(e.button>0)return;act={type:"pal",t,x:e.clientX,y:e.clientY,m:false,g:null,over:false,v:{id:-1,t,x:0,y:0}}}
+
+cvs.addEventListener("pointerdown",e=>{
+ if(e.button>0)return;const t=e.target;
+ if(t.closest("select")||t.closest(".nx"))return;
+ if(t.closest(".wdel")){e.preventDefault();removeLink(selLink);return}
+ const ne=t.closest(".node"),port=t.closest(".port"),wg=t.closest(".wire");
+ if(port&&ne){e.preventDefault();const n=nodeById(+ne.dataset.id);snapshot();selLink=null;
+  if(port.dataset.port==="out")act={type:"wire",from:n,x:e.clientX,y:e.clientY};
+  else{const l=inOf(n.id);if(l){links=links.filter(x=>x!==l);act={type:"wire",from:nodeById(l.a),picked:l,x:e.clientX,y:e.clientY}}else act={type:"wire",to:n,x:e.clientX,y:e.clientY}}
+  render();return}
+ if(ne){const n=nodeById(+ne.dataset.id),[wx,wy]=toWorld(e.clientX,e.clientY);act={type:"node",n,el:ne,x:e.clientX,y:e.clientY,ox:wx-n.x,oy:wy-n.y,m:false};return}
+ if(wg){const l=links.find(x=>x.a===+wg.dataset.a&&x.b===+wg.dataset.b);selLink=l||null;selId=null;drawWires();nlayer.querySelectorAll(".node.sel").forEach(x=>x.classList.remove("sel"));return}
+ act={type:"pan",x:e.clientX,y:e.clientY,vx:VP.x,vy:VP.y,m:false}});
+cvs.addEventListener("click",e=>{const x=e.target.closest(".nx");if(x){const ne=x.closest(".node");deleteNode(+ne.dataset.id)}});
+
+window.addEventListener("pointermove",e=>{if(!act)return;
+ if(act.type==="pan"){const dx=e.clientX-act.x,dy=e.clientY-act.y;if(!act.m&&Math.hypot(dx,dy)<4)return;act.m=true;cvs.classList.add("panning");VP.x=act.vx+dx;VP.y=act.vy+dy;applyVP();return}
+ if(act.type==="node"){if(!act.m){if(Math.hypot(e.clientX-act.x,e.clientY-act.y)<5)return;act.m=true;snapshot();act.el.classList.add("lift");document.body.classList.add("dragnode")}
+  e.preventDefault();if(edgePan(e)){}const[wx,wy]=toWorld(e.clientX,e.clientY),n=act.n;n.x=Math.max(-2800,Math.min(6600,wx-act.ox));n.y=Math.max(-2800,Math.min(6800,wy-act.oy));act.el.style.transform=`translate(${n.x}px,${n.y}px)`;
+  const op=overPal(e);$("palPane").classList.toggle("hot",op);if(op)clearAssist();else dropAssist(n);drawWires();return}
+ if(act.type==="wire"){e.preventDefault();if(!act.m&&Math.hypot(e.clientX-act.x,e.clientY-act.y)>4)act.m=true;const[wx,wy]=toWorld(e.clientX,e.clientY);let tg=nodeAt(e.clientX,e.clientY);
+  if(act.from){if(tg===act.from||(tg&&isIn(tg.t)))tg=null;const[x1,y1]=pOut(act.from);tmpWire=tg?[x1,y1,...pIn(tg)]:[x1,y1,wx,wy]}
+  else{if(tg===act.to)tg=null;const[x2,y2]=pIn(act.to);tmpWire=tg?[...pOut(tg),x2,y2]:[wx,wy,x2,y2]}
+  markTarget(tg);drawWires();return}
+ if(act.type==="pal"){if(!act.m){if(Math.hypot(e.clientX-act.x,e.clientY-act.y)<6)return;act.m=true;if(innerWidth<760)setDrawer("left",false);const B=BL[act.t];act.g=el("div","node ghost c-"+B.c,`<span class="nic">${B.i}</span><span class="nbody"><span class="nmeta">${CATN[B.c]}</span><span class="nname">${B.n}</span></span>`);document.body.appendChild(act.g);document.body.classList.add("dragpal")}
+  e.preventDefault();const r=cvs.getBoundingClientRect();act.over=inR(r,e.clientX,e.clientY,0)&&!overDrawer(e);act.g.style.left=(e.clientX-NW/2)+"px";act.g.style.top=(e.clientY-NH/2)+"px";act.g.style.transform=`scale(${act.over?VP.z:1})`;
+  if(act.over){const[wx,wy]=toWorld(e.clientX,e.clientY);act.v.x=wx-NW/2;act.v.y=wy-NH/2;dropAssist(act.v)}else clearAssist();drawWires()}
+},{passive:false});
+
+function endAct(e,cancel){if(!act)return;const a=act;act=null;document.body.classList.remove("dragnode","dragpal");cvs.classList.remove("panning");$("palPane").classList.remove("hot");markTarget(null);
+ if(a.type==="pan"){if(!a.m&&!cancel){selId=null;selLink=null;render()}return}
+ if(a.type==="node"){a.el.classList.remove("lift");
+  if(!a.m){selId=a.n.id;selLink=null;render();showInfo(a.n.t);return}
+  if(!cancel&&overPal(e)){clearAssist();deleteNode(a.n.id,true);return}
+  if(!cancel){if(hotLink){if(insertInto(hotLink,a.n))toast("➕ Inserted "+BL[a.n.t].n+" into the arrow")}else if(magnet&&connect(magnet.a,magnet.b))toast("🔗 Connected")}
+  clearAssist();render();return}
+ if(a.type==="wire"){tmpWire=null;let ok=false;const tg=cancel?null:nodeAt(e.clientX,e.clientY);
+  if(a.from&&tg&&tg!==a.from)ok=connect(a.from,tg);else if(a.to&&tg&&tg!==a.to)ok=connect(tg,a.to);
+  if(ok)toast("🔗 "+BL[(a.from||tg).t].n+" → "+BL[(a.to||tg).t].n);else if(a.picked&&!a.m){links.push(a.picked);undoStack.pop()}else if(a.picked)toast("Arrow removed · Undo with ↶");else undoStack.pop();
+  render();return}
+ if(a.type==="pal"){if(a.g)a.g.remove();if(cancel){clearAssist();drawWires();return}
+  if(!a.m){clearAssist();addBlock(a.t);return}
+  if(a.over){snapshot();const n=nb(a.t);n.x=a.v.x;n.y=a.v.y;nodes.push(n);
+   if(hotLink){insertInto(hotLink,n);toast("➕ Inserted "+BL[a.t].n+" into the arrow")}
+   else if(magnet){const A=magnet.a.id===-1?n:magnet.a,B=magnet.b.id===-1?n:magnet.b;if(connect(A,B))toast("🔗 Connected")}
+   else if(nodes.length>1)toast("Now drag from a ● dot to connect "+BL[a.t].n);
+   selId=n.id;selLink=null;clearAssist();render();showInfo(a.t);flash(n.id)}
+  else{clearAssist();drawWires()}}}
+window.addEventListener("pointerup",e=>endAct(e,false));
+window.addEventListener("pointercancel",e=>endAct(e,true));
+
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$("v-build").hidden||!$("stage").hidden)return;
+ if(e.key==="Delete"||e.key==="Backspace"){if(selLink){e.preventDefault();removeLink(selLink)}else if(selId){e.preventDefault();deleteNode(selId)}}
+ else if(e.key==="Escape"&&(selId||selLink)){selId=null;selLink=null;render()}
+ else if(e.key==="Enter"&&document.activeElement.classList.contains("node")){selId=+document.activeElement.dataset.id;const n=nodeById(selId);render();if(n)showInfo(n.t)}});
+
+/* ---------- graph per model ---------- */
+function buildDefault(list){nodes=list.map(t=>nb(t));links=[];for(let i=1;i<nodes.length;i++)links.push({a:nodes[i-1].id,b:nodes[i].id});selId=null;selLink=null;autoLayout(false);render();fitView(false)}
+function loadGraph(k){const s=store.get("aivs3_g_"+k);undoStack=[];selId=null;selLink=null;
+ if(s&&Array.isArray(s.nodes)&&s.nodes.length&&s.nodes.every(n=>n&&BL[n.t]&&isFinite(n.x)&&isFinite(n.y))){nodes=s.nodes;const ids=new Set(nodes.map(n=>n.id));links=(Array.isArray(s.links)?s.links:[]).filter(l=>ids.has(l.a)&&ids.has(l.b));nodes.forEach(n=>nid=Math.max(nid,n.id+1));render();fitView(false);
+  if(nodes.map(n=>n.t).join()!==MODELS[k].b.join())setTimeout(()=>toast("Loaded your saved blocks · press ↺ Reset for this model's original blocks"),400);return}
+ buildDefault(MODELS[k].b)}
+
+/* ---------- right panel & mission ---------- */
+function showRP(n,open){if(open&&$("stage").hidden)setDrawer("right",true);document.querySelectorAll(".rptab").forEach(b=>b.setAttribute("aria-selected",b.dataset.rp===n?"true":"false"));$("rp-out").hidden=n!=="out";$("rp-teach").hidden=n!=="teach"}
+document.querySelectorAll(".rptab").forEach(b=>b.onclick=()=>showRP(b.dataset.rp));
+
+/* ---------- drawers (hamburger side menus) ---------- */
+const isOpen=id=>$(id).classList.contains("open");
+function insets(){if(innerWidth<900)return[0,0];return[isOpen("palPane")?$("palPane").offsetWidth+12:0,isOpen("sidePane")?$("sidePane").offsetWidth+12:0]}
+function overPal(e){return isOpen("palPane")&&inR($("palPane").getBoundingClientRect(),e.clientX,e.clientY,0)}
+function overDrawer(e){return overPal(e)||(isOpen("sidePane")&&inR($("sidePane").getBoundingClientRect(),e.clientX,e.clientY,0))}
+function setDrawer(side,open){const id=side==="left"?"palPane":"sidePane",d=$(id);if(open==null)open=!d.classList.contains("open");if(open===d.classList.contains("open"))return;
+ d.classList.toggle("open",open);$("studio").classList.toggle(side==="left"?"lopen":"ropen",open);$(side==="left"?"menuBtn":"camBtn").setAttribute("aria-expanded",String(open));
+ if(open&&innerWidth<900)setDrawer(side==="left"?"right":"left",false);store.set("aivs3_dr_"+side,open?1:0);setTimeout(()=>fitView(true),330)}
+$("menuBtn").onclick=()=>{showTab("build");setDrawer("left")};
+$("camBtn").onclick=()=>{showTab("build");setDrawer("right")};
+document.querySelectorAll(".dclose").forEach(b=>b.onclick=()=>setDrawer(b.dataset.side,false));
+(()=>{const l=store.get("aivs3_dr_left"),r=store.get("aivs3_dr_right");if(innerWidth>=1100&&l!==0)setDrawer("left",true);if(innerWidth>=1300&&r===1)setDrawer("right",true)})();
+function toggleFS(el){if(document.fullscreenElement){document.exitFullscreen();return}const t=el||document.documentElement;if(t.requestFullscreen)t.requestFullscreen().catch(()=>toast("Full screen is not allowed in this window"));else toast("Full screen is not supported here")}
+$("fsBtn").onclick=()=>toggleFS();
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("fsBtn").textContent=on?"🗗":"⛶";$("stFs").textContent=on?"🗗 Exit full screen":"⛶ Full screen";setTimeout(()=>{if(!$("stage").hidden)sizeStage()},120)});
+if(!store.get("aivs3_hint"))$("hint").hidden=false;
+$("hintX").onclick=()=>{$("hint").hidden=true;store.set("aivs3_hint",1)};
+
+
+function validate(){
+ const L=[],idx=t=>blocks.findIndex(b=>b.t===t),M=MODELS[curK];
+ if(!blocks.length){$("vlist").innerHTML="";return}
+ const iIn=blocks.findIndex(b=>BL[b.t].c==="in");
+ if(iIn<0)L.push("Add an input block (📷 Camera or 🖼 Photo) at the top.");else if(iIn>0)L.push("Input blocks usually go first — the picture must come in before anything else.");
+ if(idx("pred")>=0&&(idx("train")<0||idx("train")>idx("pred")))L.push("Put 🧠 Train AI above 🔮 Predict. The AI has to learn before it can guess.");
+ if(idx("pred")>=0&&!classes.length)L.push("This model has no classes yet. Add classes in Teach the AI.");
+ if(idx("det")>=0&&idx("hsv")>idx("det"))L.push("🎨 RGB → HSV should come before 🔍 Detect Colour.");
+ if(idx("rule")>=0&&(idx("det")<0||idx("det")>idx("rule")))L.push("🚦 Traffic Rule needs 🔍 Detect Colour above it.");
+ const ip=idx("pred");if(ip>=0&&blocks.some((b,i)=>i>ip&&TRANS[b.t]))L.push("Prepare blocks below 🔮 Predict do not change the answer. Move them above it.");
+ const iname=idx("name");const producers=["pred","det","light","mot","rule"].map(idx).filter(i=>i>=0);
+ if(producers.length&&iname<0)L.push("Add 🏷 Show Name to see the answer.");
+ else if(producers.length&&iname<Math.min(...producers))L.push("🏷 Show Name is above the block that finds the answer. Move it lower.");
+ if(idx("conf")>=0&&ip<0)L.push("📈 Confidence only works after 🔮 Predict.");
+ $("vlist").innerHTML=L.length?L.map(s=>'<li class="w">⚠ '+s+"</li>").join(""):'<li class="ok">✔ Pipeline looks good. Press ▶ Run!</li>';
+}
+/* ================= MODELS UI ================= */
+function loadModel(k,quiet){
+ curK=k;const M=MODELS[k];
+ const saved=store.get("aivs2_d_"+k);
+ if(saved&&Array.isArray(saved.c)&&saved.d){classes=saved.c;data={};classes.forEach(c=>data[c]=Array.isArray(saved.d[c])?saved.d[c]:[])}else{classes=M.c.slice();data={};classes.forEach(c=>data[c]=[])}
+ sel=classes[0]||null;total=0;showTot();prevMot=null;
+ $("mIcon").textContent=M.i;$("mName").textContent=M.n;$("mCat").textContent=M.cat;$("mNum").textContent="Model "+(MKEYS.indexOf(k)+1)+" of 50";
+ const t=$("mType");t.className="pill"+(M.rule?" rule":"");t.textContent=M.rule?"⚙ Uses rules":"🧠 Learns from examples";
+ $("mGoal").textContent=M.g;$("mTip").textContent=M.t;$("mCh").textContent=M.ch||AICH;
+ loadGraph(k);renderTeach();
+ $("out").innerHTML='<div class="muted">Press ▶ Run to see what your pipeline does. Try 👣 Step by step to watch each block work.</div>';$("testOut").innerHTML="";
+ prog.tried[k]=1;prog.last=k;saveProg();if(Object.keys(prog.tried).length>=5)award("explore");
+ if(!quiet){const n=classes.reduce((a,c)=>a+data[c].length,0);toast(M.i+" "+M.n+(n?" · loaded your "+n+" saved examples":""))}
+}
+let libCat="All";
+function openLib(){showTab("models")}
+function closeLib(){showTab("build")}
+function renderLib(){
+ const cats=["All",...new Set(MKEYS.map(k=>MODELS[k].cat))];const cc=$("cchips");cc.innerHTML="";
+ cats.forEach(c=>{const n=c==="All"?MKEYS.length:MKEYS.filter(k=>MODELS[k].cat===c).length;const b=el("button","chip"+(c===libCat?" on":""),esc(c)+`<span class="n">${n}</span>`);b.onclick=()=>{libCat=c;renderLib()};cc.appendChild(b)});
+ const q=$("q").value.trim().toLowerCase();const g=$("mgrid");g.innerHTML="";
+ MKEYS.forEach((k,i)=>{const M=MODELS[k];if(libCat!=="All"&&M.cat!==libCat)return;const hay=(M.n+" "+M.cat+" "+M.c.join(" ")+" "+M.g).toLowerCase();if(q&&!hay.includes(q))return;
+  const b=el("button","mcard"+(k===curK?" on":""),`<span class="e">${M.i}</span><span><b>${i+1}. ${esc(M.n)}</b><small>${M.rule?"⚙ Rules":"🧠 Learns"} · ${M.c.length?M.c.length+" classes":M.k==="custom"?"your classes":"no training"}${prog.tried[k]?" · ✔ tried":""}</small><small>${esc(M.c.slice(0,4).join(", "))}${M.c.length>4?"…":""}</small></span>`);
+  b.onclick=()=>{loadModel(k);closeLib()};g.appendChild(b)});
+ if(!g.children.length)g.appendChild(el("p","muted","No models match. Try another word, or make it yourself with ✨ My Own AI."));
+}
+/* ================= CAMERA ================= */
+const raw=mkc(W,H),rx=cx2(raw),view=$("view"),vx=view.getContext("2d"),aiv=$("aiview"),ax=aiv.getContext("2d");
+const vid=document.createElement("video");vid.muted=true;vid.playsInline=true;vid.setAttribute("playsinline","");
+let src=null,img=null,stream=null,facing="environment",frozen=false;
+function msg(s){$("cammsg").textContent=s}
+function updCam(){const on=!!stream;$("cam").textContent=on?"■ Stop camera":"▶ Start camera";$("flip").disabled=!on;$("freeze").disabled=!src;$("freeze").textContent=frozen?"▶ Unfreeze":"❄ Freeze"}
+async function startCam(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Camera is not available here. Use 🖼 Photo or drop a picture on the camera box.");return}
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640},height:{ideal:480}},audio:false});vid.srcObject=stream;await vid.play();src="cam";frozen=false;msg("Camera on. Show something to the camera!")}
+ catch(e){msg("Camera blocked. Allow camera permission in the browser (or open this file in Chrome), or use 🖼 Photo.")}
+ updCam()}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}src=img?"img":null;frozen=false;msg("Camera off.");updCam()}
+$("cam").onclick=()=>stream?stopCam():startCam();
+$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";startCam()};
+$("freeze").onclick=()=>{frozen=!frozen;updCam()};
+function fit(c,s,w,h){c.fillStyle="#000";c.fillRect(0,0,W,H);const r=Math.max(W/w,H/h),dw=w*r,dh=h*r;c.drawImage(s,(W-dw)/2,(H-dh)/2,dw,dh)}
+function loadImg(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
+async function usePhoto(f){if(!f||!f.type.startsWith("image/"))return;try{img=await loadImg(f);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}src="img";frozen=false;msg("Using your photo. Press ▶ Run, or add it as an example.");updCam()}catch(e){msg("That file could not be opened as a picture.")}}
+$("file").onchange=e=>{usePhoto(e.target.files[0]);e.target.value=""};
+const vw=$("vwrap");
+vw.addEventListener("dragover",e=>{e.preventDefault();vw.classList.add("over")});
+vw.addEventListener("dragleave",()=>vw.classList.remove("over"));
+vw.addEventListener("drop",e=>{e.preventDefault();vw.classList.remove("over");usePhoto(e.dataTransfer.files[0])});
+function placeholder(){rx.fillStyle="#1b2440";rx.fillRect(0,0,W,H);rx.fillStyle="#a9b8de";rx.font="bold 13px sans-serif";rx.textAlign="center";rx.fillText("Start the camera",W/2,H/2-8);rx.fillText("or drop a photo here",W/2,H/2+12)}
+function tick(){
+ if(!frozen){if(src==="cam"&&vid.videoWidth)fit(rx,vid,vid.videoWidth,vid.videoHeight);else if(src==="img"&&img)fit(rx,img,img.naturalWidth,img.naturalHeight);else placeholder()}
+ vx.drawImage(raw,0,0);
+ if(has("circ")){vx.strokeStyle="#fff";vx.lineWidth=3;vx.setLineDash([6,4]);vx.beginPath();vx.arc(W/2,H/2,H*.15,0,7);vx.stroke();vx.setLineDash([])}
+ if(frozen){vx.fillStyle="rgba(0,0,0,.55)";vx.fillRect(6,6,74,20);vx.fillStyle="#fff";vx.font="bold 12px sans-serif";vx.textAlign="left";vx.fillText("❄ Frozen",12,20)}
+ if(recT){vx.fillStyle="#e53935";vx.beginPath();vx.arc(W-14,14,7,0,7);vx.fill()}
+}
+setInterval(tick,90);
+setInterval(()=>{ax.drawImage(processed(false),0,0)},250);
+
+/* ================= IMAGE MATHS ================= */
+function px(c,fn){const x=cx2(c),im=x.getImageData(0,0,c.width,c.height);fn(im.data,c.width,c.height);x.putImageData(im,0,0)}
+function opMirror(c){const t=mkc(c.width,c.height),q=t.getContext("2d");q.translate(c.width,0);q.scale(-1,1);q.drawImage(c,0,0);const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(t,0,0)}
+function opGray(c){px(c,d=>{for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g}})}
+function opBlur(c){px(c,(d,w,h)=>{const s=new Uint8ClampedArray(d);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let k=0;k<3;k++){let t=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)t+=s[((y+dy)*w+x+dx)*4+k];d[(y*w+x)*4+k]=t/9}})}
+function opThr(c){px(c,d=>{const n=d.length/4,g=new Float32Array(n);let m=0;for(let i=0;i<n;i++){g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];m+=g[i]}m/=n;for(let i=0;i<n;i++){const v=g[i]<m-10?0:255;d[i*4]=d[i*4+1]=d[i*4+2]=v}})}
+function opEdge(c){px(c,(d,w,h)=>{const g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;let v=0;if(x>0&&y>0&&x<w-1&&y<h-1){const a=g[(y-1)*w+x-1],b=g[(y-1)*w+x],cc=g[(y-1)*w+x+1],l=g[y*w+x-1],r=g[y*w+x+1],e=g[(y+1)*w+x-1],f=g[(y+1)*w+x],hh=g[(y+1)*w+x+1];const gx=-a-2*l-e+cc+2*r+hh,gy=-a-2*b-cc+e+2*f+hh;v=Math.min(255,Math.hypot(gx,gy))}d[o]=d[o+1]=d[o+2]=v}})}
+const TRANS={mir:opMirror,gray:opGray,blur:opBlur,thr:opThr,edge:opEdge};
+function processed(stopAtPred,from){const c=mkc(W,H);c.getContext("2d").drawImage(from||raw,0,0);for(const b of blocks){if(stopAtPred&&b.t==="pred")break;if(TRANS[b.t])TRANS[b.t](c)}return c}
+function hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
+function cname(h,s,v){if(v<.2)return"Black";if(s<.18)return v>.5?"White":"Black";if(h<15||h>=345)return"Red";if(h<40)return"Orange";if(h<70)return"Yellow";if(h<170)return"Green";if(h<260)return"Blue";return"Purple"}
+function avg(c,circ){const s=Math.round(circ?H*.15:Math.min(c.width,c.height)/2),x0=Math.round(c.width/2-s),y0=Math.round(c.height/2-s),d=cx2(c).getImageData(x0,y0,2*s,2*s).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return[r/n,g/n,b/n]}
+const fc=mkc(10,10),fx=cx2(fc),ec=mkc(24,24),ex=cx2(ec);
+function feat(c){
+ const s=Math.min(c.width,c.height)*.7,sx=(c.width-s)/2,sy=(c.height-s)/2;
+ fx.drawImage(c,sx,sy,s,s,0,0,10,10);const d=fx.getImageData(0,0,10,10).data,f=[],hh=new Array(12).fill(0);
+ for(let i=0;i<d.length;i+=4){f.push(d[i]/255,d[i+1]/255,d[i+2]/255);const h=hsv(d[i],d[i+1],d[i+2]);hh[Math.min(11,(h[0]/30)|0)]+=h[1]*h[2]*.06}
+ ex.drawImage(c,sx,sy,s,s,0,0,24,24);const e=ex.getImageData(0,0,24,24).data,g=new Float32Array(576),oh=new Array(8).fill(0);let tot=0;
+ for(let i=0;i<576;i++)g[i]=.3*e[i*4]+.59*e[i*4+1]+.11*e[i*4+2];
+ for(let y=1;y<23;y++)for(let x=1;x<23;x++){const gx=g[y*24+x+1]-g[y*24+x-1],gy=g[(y+1)*24+x]-g[(y-1)*24+x],mg=Math.hypot(gx,gy);if(mg>12){let a=Math.atan2(gy,gx);if(a<0)a+=Math.PI;oh[Math.min(7,(a/Math.PI*8)|0)]+=mg;tot+=mg}}
+ for(let i=0;i<8;i++)oh[i]=tot?oh[i]/tot*3:0;
+ return f.concat(hh,oh)}
+function dist(a,b){let s=0;const n=Math.min(a.length,b.length);for(let i=0;i<n;i++){const e=a[i]-b[i];s+=e*e}return Math.sqrt(s)}
+function knn(f,skip){const all=[];for(const n of classes)for(const s of data[n]){if(s!==skip)all.push({d:dist(s.f,f),n,s})}if(!all.length)return null;all.sort((a,b)=>a.d-b.d);
+ const k=Math.min(K,all.length),w={};let t=0;for(let i=0;i<k;i++){const q=1/(all[i].d+.05);w[all[i].n]=(w[all[i].n]||0)+q;t+=q}
+ const ranks=Object.keys(w).sort((a,b)=>w[b]-w[a]).map(n=>[n,100*w[n]/t]);return{best:ranks[0][0],conf:ranks[0][1],ranks,near:all.slice(0,k)}}
+function blobs(c){const g=mkc(32,24),q=cx2(g);q.drawImage(c,0,0,32,24);const d=q.getImageData(0,0,32,24).data,m=[];
+ for(let i=0;i<768;i++){const h=hsv(d[i*4],d[i*4+1],d[i*4+2]),n=cname(h[0],h[1],h[2]);m.push(n==="Black"||n==="White"?null:n)}
+ const seen=[],res={};for(let s=0;s<768;s++){if(!m[s]||seen[s])continue;const st=[s],nm=m[s];let n=0;seen[s]=1;
+  while(st.length){const p=st.pop();n++;const X=p%32,Y=(p/32)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(o=>{const a=X+o[0],b=Y+o[1];if(a<0||b<0||a>31||b>23)return;const j=b*32+a;if(!seen[j]&&m[j]===nm){seen[j]=1;st.push(j)}})}
+  if(n>=8)res[nm]=(res[nm]||0)+1}return res}
+function smallGray(c){const g=mkc(32,24),q=cx2(g);q.drawImage(c,0,0,32,24);const d=q.getImageData(0,0,32,24).data,a=new Float32Array(768);for(let i=0;i<768;i++)a[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return a}
+
+/* ================= TEACH ================= */
+function thumb(c){const t=mkc(64,48);t.getContext("2d").drawImage(c,0,0,64,48);return t.toDataURL("image/jpeg",.7)}
+function addSampleFrom(rc,cls){const p=processed(true,rc);data[cls].push({f:feat(p),th:thumb(rc)})}
+function sample(){if(!sel){toast("Pick or add a class first");return false}if(!src){toast("Start the camera or add a photo first");return false}addSampleFrom(raw,sel);afterData();return true}
+async function addFiles(files,cls){if(!cls){toast("Pick or add a class first");return}let n=0;for(const f of files){if(!f.type||!f.type.startsWith("image/"))continue;try{const im=await loadImg(f);const c=mkc(W,H);fit(c.getContext("2d"),im,im.naturalWidth,im.naturalHeight);addSampleFrom(c,cls);n++}catch(e){}}afterData();toast("Added "+n+" photo"+(n===1?"":"s")+" to "+cls)}
+let saveT=null,warnedFull=false;
+function afterData(){renderTeach();clearTimeout(saveT);saveT=setTimeout(()=>{if(!store.set("aivs2_d_"+curK,{c:classes,d:data})&&!warnedFull){warnedFull=true;toast("Browser storage is full — use ⬇ Export to keep your model")}},500);
+ const tot=classes.reduce((a,c)=>a+data[c].length,0);if(tot>=1)award("first");if(tot>=50)award("fifty");if(classes.filter(c=>data[c].length).length>=3)award("three")}
+let recT=null;
+const hold=$("hold");
+hold.addEventListener("pointerdown",e=>{e.preventDefault();if(!sample())return;hold.classList.add("rec");hold.textContent="🔴 Recording…";recT=setInterval(()=>{if(!sample())stopRec()},160)});
+function stopRec(){if(recT){clearInterval(recT);recT=null}hold.classList.remove("rec");hold.textContent="🎥 Hold to record"}
+["pointerup","pointerleave","pointercancel"].forEach(ev=>hold.addEventListener(ev,stopRec));
+hold.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sample()}});
+$("add1").onclick=sample;
+$("files").onchange=e=>{addFiles([...e.target.files],sel);e.target.value=""};
+const dz=$("dz");
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over")});
+dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");addFiles([...e.dataTransfer.files],sel)});
+let delArm=null;
+$("delCls").onclick=()=>{if(!sel)return;const b=$("delCls");if(delArm!==sel){delArm=sel;b.textContent="Tap again to remove “"+sel+"”";setTimeout(()=>{if(delArm){delArm=null;b.textContent="🗑 Remove class"}},3000);return}
+ const n=sel;delArm=null;b.textContent="🗑 Remove class";classes=classes.filter(c=>c!==n);delete data[n];sel=classes[0]||null;afterData();render();toast("Removed class "+n)};
+$("addc").onclick=()=>{const v=$("newc").value.trim().slice(0,30);if(!v)return;if(data[v]){toast("That class already exists");return}classes.push(v);data[v]=[];sel=v;$("newc").value="";afterData();render();toast("Added class “"+v+"”. Now teach it some examples!")};
+$("newc").onkeydown=e=>{if(e.key==="Enter")$("addc").click()};
+$("rst").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Tap again to clear all";setTimeout(()=>{this.dataset.arm="";this.textContent="Clear examples"},3000);return}this.dataset.arm="";this.textContent="Clear examples";classes.forEach(c=>data[c]=[]);afterData();$("testOut").innerHTML="";toast("All examples cleared")};
+$("k").oninput=e=>{K=+e.target.value;$("kval").textContent=K};
+function renderTeach(){
+ const M=MODELS[curK],none=!classes.length;
+ $("teachMsg").hidden=!none;$("tbody").hidden=none;
+ if(none)$("teachMsg").innerHTML=M.rule?"⚙ This model uses <b>rules written by people</b>, so it needs no teaching. Want an AI that learns? Open 📚 All 50 models and pick one marked 🧠 Learns — or add your own class below.":"Add your first class below (for example <b>Phone</b>, <b>Bottle</b>, <b>Nothing</b>), then teach it with examples.";
+ const tot=classes.reduce((a,c)=>a+data[c].length,0);$("tcount").textContent=classes.length?tot:"";
+ const ch=$("chips");ch.innerHTML="";
+ classes.forEach(n=>{const b=el("button","chip"+(n===sel?" on":""),esc(n)+`<span class="n">${data[n].length}</span>`);b.onclick=()=>{sel=n;renderTeach()};
+  b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("over")});b.addEventListener("dragleave",()=>b.classList.remove("over"));b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("over");sel=n;addFiles([...e.dataTransfer.files],n)});ch.appendChild(b)});
+ $("dzName").textContent=sel||"";
+ const g=$("gallery");g.innerHTML="";
+ if(sel){const arr=data[sel];$("galT").textContent=arr.length?"Examples of "+sel+" ("+arr.length+") · tap one to delete it":"No examples of "+sel+" yet. Hold 🎥 to record.";
+  arr.slice(-80).forEach(s=>{const im=el("img");im.src=s.th;im.alt="Example of "+sel;im.title="Tap to delete this example";im.onclick=()=>{const i=data[sel].indexOf(s);if(i>=0){data[sel].splice(i,1);afterData();toast("Deleted one example of "+sel)}};g.appendChild(im)})}
+ const mx=Math.max(1,...classes.map(c=>data[c].length)),mn=Math.min(...classes.map(c=>data[c].length));
+ $("stats").innerHTML=classes.map(n=>`<div class="stat"><span>${esc(n)}</span><div class="bar"><i style="width:${100*data[n].length/mx}%"></i></div><span>${data[n].length}</span></div>`).join("")+`<p class="muted" style="margin:4px 0 0">Each example is stored as 320 numbers: 300 colour numbers, 12 hue counts and 8 edge directions.</p>`;
+ const bal=$("balance");if(classes.length>1&&mx>=6&&mn<mx/2){bal.hidden=false;bal.textContent="⚖ Your data is unbalanced: some classes have less than half the examples of others. The AI may favour the bigger classes."}else bal.hidden=true;
+}
+$("test").onclick=()=>{
+ const used=classes.filter(n=>data[n].length);const o=$("testOut");
+ if(used.length<2){o.innerHTML='<p class="warn">Teach at least 2 classes before testing.</p>';return}
+ let tot=0,ok=0;const M={};used.forEach(a=>{M[a]={};used.forEach(b=>M[a][b]=0)});
+ used.forEach(n=>data[n].forEach(s=>{const r=knn(s.f,s);if(!r)return;tot++;if(M[n][r.best]!==undefined)M[n][r.best]++;if(r.best===n)ok++}));
+ const acc=tot?Math.round(ok/tot*100):0;let worst=null;
+ used.forEach(a=>used.forEach(b=>{if(a!==b&&M[a][b]&&(!worst||M[a][b]>worst[2]))worst=[a,b,M[a][b]]}));
+ const verdict=acc>=90?"🌟 Excellent!":acc>=70?"👍 Good — but it can get better.":"🛠 Needs more teaching.";
+ let h=`<div class="card"><div class="big">${acc}%</div><b>${verdict}</b> <span class="muted">${ok} of ${tot} examples guessed right.</span>`;
+ h+=`<div class="scrollx"><table class="cm"><tr><th>Real ↓ / AI said →</th>${used.map(n=>"<th>"+esc(n)+"</th>").join("")}</tr>`;
+ used.forEach(a=>{const rs=used.reduce((s,b)=>s+M[a][b],0)||1;h+="<tr><th>"+esc(a)+"</th>"+used.map(b=>{const v=M[a][b],al=(v/rs*.6).toFixed(2);return`<td style="background:${a===b?"rgba(21,128,61,"+al+")":v?"rgba(198,40,40,"+al+")":"transparent"}">${v}</td>`}).join("")+"</tr>"});
+ h+="</table></div><p class=\"muted\" style=\"margin:6px 0 0\">This is a <b>confusion matrix</b>. Numbers on the diagonal are correct guesses. Numbers off the diagonal are mix-ups.</p>";
+ if(worst)h+=`<p class="warn" style="margin:6px 0 0">Most mix-ups: real <b>${esc(worst[0])}</b> guessed as <b>${esc(worst[1])}</b> (${worst[2]}×). Add more varied examples of both.</p>`;
+ h+='<p class="muted" style="margin:6px 0 0">Heads up: examples recorded one after another look almost the same, so this test can be too kind. Always try new objects too!</p></div>';
+ o.innerHTML=h;award("test");if(acc>=90&&used.length>=3)award("acc")};
+$("exp").onclick=()=>{const blob=new Blob([JSON.stringify({app:"ai-vision-ide",v:2,model:curK,c:classes,d:data})],{type:"application/json"});const a=el("a");a.href=URL.createObjectURL(blob);a.download="ai-model-"+curK+".json";document.body.appendChild(a);a.click();a.remove();toast("Model exported")};
+$("imp").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.c)||!j.d)throw 0;if(j.model&&MODELS[j.model]&&j.model!==curK)loadModel(j.model,true);classes=j.c.map(String);data={};classes.forEach(c=>data[c]=Array.isArray(j.d[c])?j.d[c].filter(s=>s&&Array.isArray(s.f)):[]);sel=classes[0]||null;afterData();render();toast("Model imported")}catch(_){toast("That file is not an exported model")}};
+/* ================= RUN ================= */
+let runT=null,running=false,liveT=null,prevMot=null,lastSpoken="";
+function tr(l,lang){if(lang==="en")return l;let k=l;if(l==="Orange"&&curK==="fruits")k="Orange_";return TR[k]?TR[k][lang==="te"?0:1]:l}
+function fact(l){if(l==="Orange"&&curK==="fruits")return FACT.Orange_;if(l==="Yellow"&&curK==="plant")return FACT.Yellow_;if(FACT[l])return FACT[l];if(/^₹/.test(l))return"Indian money: "+l+". The ₹ symbol was chosen in 2010.";return"No fact yet — ask your teacher to add one, or find one in a book!"}
+function showTot(){$("tot").textContent=total?"Total: ₹"+total:"";$("rtot").hidden=!total}
+$("rtot").onclick=()=>{total=0;showTot()};
+function mini(c){const m=mkc(W,H);m.getContext("2d").drawImage(c,0,0);return m}
+function histNode(c){const d=cx2(c).getImageData(0,0,W,H).data,Rr=new Array(32).fill(0),G=new Array(32).fill(0),B=new Array(32).fill(0);for(let i=0;i<d.length;i+=4){Rr[d[i]>>3]++;G[d[i+1]>>3]++;B[d[i+2]>>3]++}
+ const mx=Math.max(...Rr,...G,...B),cv=mkc(320,120),q=cv.getContext("2d"),cs=getComputedStyle(document.documentElement);q.strokeStyle=cs.getPropertyValue("--line").trim();q.lineWidth=1;for(let i=1;i<4;i++){q.beginPath();q.moveTo(0,i*30);q.lineTo(320,i*30);q.stroke()}
+ [[Rr,"#e53935"],[G,"#2e9e44"],[B,"#1e66f5"]].forEach(([a,col])=>{q.strokeStyle=col;q.lineWidth=2.5;q.beginPath();a.forEach((v,i)=>{const X=i*320/31,Y=116-v/mx*110;i?q.lineTo(X,Y):q.moveTo(X,Y)});q.stroke()});
+ const card=el("div","card",'<span class="t">📊 Colour Histogram</span> <span class="muted">— left side = dark pixels, right side = bright pixels. Higher line = more pixels.</span>');cv.style.cssText="width:100%;max-width:420px;display:block;margin-top:6px";card.appendChild(cv);return card}
+function pixHTML(c){const s=mkc(24,18),q=cx2(s);q.drawImage(c,0,0,24,18);const d=q.getImageData(9,6,6,6).data;let h='<div class="card"><span class="t">🔬 Pixel Peek</span> <span class="muted">— the 6×6 pixels in the middle, zoomed in. Each square shows its Red, Green and Blue numbers (0–255).</span><div class="scrollx"><table class="pixt">';
+ for(let y=0;y<6;y++){h+="<tr>";for(let x=0;x<6;x++){const i=(y*6+x)*4,r=d[i],g=d[i+1],b=d[i+2],L=.3*r+.59*g+.11*b;h+=`<td style="background:rgb(${r},${g},${b});color:${L>140?"#000":"#fff"}">${r}<br>${g}<br>${b}</td>`}h+="</tr>"}return h+"</table></div></div>"}
+async function run(live,step){
+ if(running)return;running=true;
+ try{
+  const out=$("out");
+  if(!blocks.length){out.innerHTML='<div class="muted">Add some blocks to the pipeline first.</div>';return}
+  if(!src){out.innerHTML='<div class="warn">⚠ Start the camera or add a photo first (📷 panel).</div>';return}
+  const box=live?el("div"):out;if(!live)out.innerHTML="";
+  const put=h=>box.insertAdjacentHTML("beforeend",h),putN=n=>box.appendChild(n);
+  const log=(ic,txt,cv)=>{const d=el("div","log",(cv?"":"")+`<span>${ic}</span><span>${txt}</span>`);if(cv){const m=mini(cv);d.insertBefore(m,d.firstChild)}putN(d)};
+  const c=mkc(W,H);c.getContext("2d").drawImage(raw,0,0);
+  const x={lang:"en",label:null,conf:null,kind:null,hex:null,rgb:null,hsv:null,circ:false,speech:[],r:null};
+  blocks.forEach(b=>{if(b.t==="lang")x.lang=b.p});
+  cvs.classList.add("running");clearTimeout(runT);
+  for(let i=0;i<blocks.length;i++){
+   const b=blocks[i],t=b.t,B=BL[t];
+   if(step){setActive(b.id);await sleep(750)}
+   if(t==="cam")log(B.i,src==="cam"?"Took a picture from the camera ✔":"No camera running, so using your photo ✔");
+   else if(t==="up")log(B.i,src==="img"?"Using your photo ✔":"No photo added, so using the camera picture ✔");
+   else if(t==="prep")log(B.i,"Resized to 240×180 pixels and scaled colour numbers from 0–255 to 0–1 ✔");
+   else if(TRANS[t]){TRANS[t](c);log(B.i,{mir:"Flipped the picture left ↔ right",gray:"Removed colour: each pixel is now one brightness number",blur:"Smoothed away tiny speckles (noise)",thr:"Turned every pixel pure black or pure white",edge:"Found the outlines — bright lines are edges"}[t],c)}
+   else if(t==="circ"){x.circ=true;log(B.i,"Looking only inside the centre circle ✔")}
+   else if(t==="pix")put(pixHTML(c));
+   else if(t==="hist")putN(histNode(c));
+   else if(t==="light"){const a=avg(c,false),v=Math.round(.3*a[0]+.59*a[1]+.11*a[2]);x.label=v<60?"Dark":v<140?"Dim":"Bright";x.kind="rule";put(`<div class="card"><span class="t">☀️ Brightness: ${v} / 255</span><div class="bar" style="margin-top:6px"><i style="width:${v/2.55}%;background:var(--hi)"></i></div><span class="muted">Rule: below 60 = Dark · 60–139 = Dim · 140+ = Bright</span></div>`)}
+   else if(t==="mot"){const g=smallGray(c);if(!prevMot){put('<div class="card">🏃 First picture saved. Run again (or turn on ⏺ Live) to compare.</div>');x.label="Still"}else{let ch=0;for(let j=0;j<768;j++)if(Math.abs(g[j]-prevMot[j])>25)ch++;const pc=Math.round(ch/768*100);x.label=pc>=6?"Moving":"Still";x.kind="rule";put(`<div class="card"><span class="t">🏃 ${pc}% of pixels changed</span><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,pc*3)}%;background:var(--bad)"></i></div><span class="muted">Rule: 6% or more changed = Moving</span></div>`)}prevMot=g}
+   else if(t==="hsv"){const a=avg(c,x.circ);x.rgb=a;x.hsv=hsv(a[0],a[1],a[2]);put(`<div class="card"><span class="t">🎨 RGB(${a.map(Math.round).join(", ")}) → HSV(H ${Math.round(x.hsv[0])}°, S ${Math.round(x.hsv[1]*100)}%, V ${Math.round(x.hsv[2]*100)}%)</span><div class="muted">Average colour of ${x.circ?"the centre circle":"the middle of the picture"}. Hue is the colour's angle on the colour wheel.</div></div>`)}
+   else if(t==="det"){if(!x.hsv){const a=avg(c,x.circ);x.rgb=a;x.hsv=hsv(a[0],a[1],a[2]);put('<div class="warn">Tip: add 🎨 RGB → HSV before Detect Colour to see the numbers.</div>')}x.label=cname(x.hsv[0],x.hsv[1],x.hsv[2]);x.kind="col";x.hex=HEX[x.label]}
+   else if(t==="cnt"){const r=blobs(c),k=Object.keys(r);put('<div class="card"><span class="t">🔢 Objects by colour:</span> '+(k.length?k.map(n=>`<b style="color:${HEX[n]}">■</b> <b>${n}</b> ${r[n]}`).join(" · "):"none found — try brighter colours on white paper")+"</div>");x.sum=k.length?k.map(n=>r[n]+" × "+tr(n,x.lang)).join("  ·  "):"Nothing found";if(k.length)x.speech.push(k.map(n=>r[n]+" "+tr(n,x.lang)).join(", "))}
+   else if(t==="rule"){const map={Red:"STOP",Orange:"WAIT",Yellow:"WAIT",Green:"GO"};const col=x.kind==="col"?x.label:null;const act=col&&map[col]?map[col]:null;
+    put(`<div class="card"><span class="t">🚦 IF-THEN rules</span><div class="rules"><div class="${col==="Red"?"hit":""}">IF colour = Red THEN STOP</div><div class="${col==="Yellow"||col==="Orange"?"hit":""}">IF colour = Yellow THEN WAIT</div><div class="${col==="Green"?"hit":""}">IF colour = Green THEN GO</div><div class="${col&&!act?"hit":""}">ELSE → No signal</div></div></div>`);
+    if(act){x.label=act;x.kind="rule"}else if(col){x.label="No signal";x.kind="rule"}}
+   else if(t==="train"){const n=classes.reduce((a,q)=>a+data[q].length,0),k2=classes.filter(q=>data[q].length).length;put(`<div class="card"><span class="t">🧠 The AI remembers ${n} examples from ${k2} classes</span><div class="muted">k-Nearest Neighbours does not 'study' — it keeps every example and compares.</div>${k2<2?'<div class="warn">Teach at least 2 classes in “Teach the AI”.</div>':""}</div>`)}
+   else if(t==="pred"){const r=knn(feat(c));if(!r)put('<div class="warn">⚠ No examples yet. Teach the AI first (step 3).</div>');else{x.label=r.best;x.conf=r.conf;x.kind="ai";x.r=r;award("pred");
+     const n=classes.reduce((a,q)=>a+data[q].length,0);put(`<div class="card"><span class="t">🔮 How the AI decided</span><div class="muted">Your picture became 320 numbers. It was compared with all ${n} examples. These ${r.near.length} were the closest, and they voted:</div><div class="nbrs">${r.near.map(o=>`<div class="nbr"><img src="${o.s.th}" alt="">${esc(o.n)}<br><i>distance ${o.d.toFixed(2)}</i></div>`).join("")}</div></div>`)}}
+   else if(t==="name"){if(x.label){const lab=tr(x.label,x.lang),sw=x.kind==="col"&&x.hex?`<div class="sw" style="background:${x.hex}"></div>`:`<span class="ri">${x.label==="STOP"?"🛑":x.label==="GO"?"🟢":x.label==="WAIT"?"🟡":MODELS[curK].i}</span>`;put(`<div class="card res">${sw}<div><div class="muted">Answer</div><div class="big">${esc(lab)}</div>${lab!==x.label?'<div class="muted">'+esc(x.label)+"</div>":""}</div></div>`);x.speech.push(/^₹/.test(x.label)?x.label.slice(1)+" "+RUP[x.lang]:lab)}else put('<div class="muted">🏷 No answer yet — the blocks above did not find one.</div>')}
+   else if(t==="box"){const hx=x.hex||(x.rgb?"rgb("+x.rgb.map(Math.round)+")":null);if(hx)put(`<div class="card row"><div class="sw" style="background:${hx}"></div><span class="muted">${x.hex?"The named colour":"The real average colour"}</span>${x.hex&&x.rgb?`<div class="sw" style="background:rgb(${x.rgb.map(Math.round)})"></div><span class="muted">The real average colour</span>`:""}</div>`)}
+   else if(t==="conf"){if(x.r){const cf=Math.round(x.conf);put(`<div class="card"><span class="t">📈 Confidence: ${cf}%</span>${x.r.ranks.slice(0,3).map(q=>`<div class="stat" style="margin-top:4px"><span>${esc(q[0])}</span><div class="bar"><i style="width:${q[1]}%"></i></div><span>${Math.round(q[1])}%</span></div>`).join("")}${cf<60?'<div class="warn" style="margin-top:4px">Not very sure. Add more examples, or try better light.</div>':""}</div>`)}}
+   else if(t==="info"){if(x.label)put(`<div class="card">💡 <b>Fun fact:</b> ${esc(fact(x.label))}</div>`)}
+   else if(t==="lang")log(B.i,"Language: "+{en:"English",te:"తెలుగు (Telugu)",hi:"हिन्दी (Hindi)"}[x.lang]);
+   else if(t==="speak"){}
+   else if(t==="tot"){if(x.label&&/^₹/.test(x.label)){if(!live)total+=parseInt(x.label.slice(1),10)||0;showTot();put(`<div class="card">➕ Running total: <b class="big" style="font-size:26px">₹${total}</b>${live?'<div class="muted">Live mode does not add. Use ▶ Run for each coin or note.</div>':""}</div>`);if(!live)x.speech.push(TOTW[x.lang]+" "+total+" "+RUP[x.lang])}}
+  }
+  if(step){await sleep(400);setActive(null)}
+  if(live){out.replaceChildren(...box.childNodes)}
+  if(!out.children.length)out.innerHTML='<div class="muted">The pipeline ran, but no block showed anything. Add an Output block like 🏷 Show Name.</div>';
+  updateStage(x);if(blocks.length>=8&&!live)award("builder");
+  if(has("speak")&&x.speech.length&&window.speechSynthesis){const tx=x.speech.join(". ");if(!live||tx!==lastSpoken){lastSpoken=tx;say(tx,x.lang)}}
+ }finally{running=false;clearTimeout(runT);runT=setTimeout(()=>cvs.classList.toggle("running",!!liveT),live?950:1300)}
+}
+$("run").onclick=()=>{showRP("out",true);run(false,false)};
+$("step").onclick=()=>{if(liveT)$("live").click();showRP("out",true);run(false,true)};
+$("live").onclick=()=>{const b=$("live");if(liveT){clearInterval(liveT);liveT=null;b.textContent="⏺ Live";b.classList.remove("on");cvs.classList.remove("running")}else{showRP("out",true);liveT=setInterval(()=>run(true,false),900);b.textContent="⏹ Live on";b.classList.add("on")}};
+$("clr").onclick=()=>{if(!nodes.length)return;snapshot();nodes=[];links=[];selId=null;selLink=null;render();toast("Cleared · Undo with ↶")};
+$("undo").onclick=undo;
+$("resetPipe").onclick=()=>{snapshot();buildDefault(MODELS[curK].b);toast("Blocks reset for this model")};
+
+/* ================= CAMERA TEST: big screen ================= */
+const stage=$("stage"),stCv=$("stCv"),stX=stCv.getContext("2d"),stAi=$("stAi"),stAx=stAi.getContext("2d");
+let stSwap=false,stHist=[],stRAF=null,stLastAi=0,stHadFrame=false;
+function sizeStage(){const v=$("stView"),r=v.getBoundingClientRect(),narrow=innerWidth<=1000,pad=narrow?20:28;let w=(narrow?innerWidth:r.width)-pad,h=w*3/4;if(!narrow&&h>r.height-pad){h=r.height-pad;w=h*4/3}w=Math.max(200,w);h=w*3/4;
+ const d=Math.min(2,window.devicePixelRatio||1);stCv.style.width=w+"px";stCv.style.height=h+"px";stCv.width=Math.round(Math.min(1600,w*d));stCv.height=Math.round(stCv.width*3/4);stHadFrame=false}
+function fitTo(c,s,sw,sh,w,h){c.fillStyle="#000";c.fillRect(0,0,w,h);const r=Math.max(w/sw,h/sh),dw=sw*r,dh=sh*r;c.drawImage(s,(w-dw)/2,(h-dh)/2,dw,dh)}
+function drawStage(now){if(stage.hidden){stRAF=null;return}
+ const w=stCv.width,h=stCv.height,k=w/W;
+ if(!frozen||!stHadFrame||stSwap){
+  if(stSwap&&src){stX.imageSmoothingEnabled=true;stX.imageSmoothingQuality="high";stX.drawImage(aiv,0,0,w,h)}
+  else if(src==="cam"&&vid.videoWidth&&!frozen){fitTo(stX,vid,vid.videoWidth,vid.videoHeight,w,h);stHadFrame=true}
+  else if(src==="img"&&img&&!frozen){fitTo(stX,img,img.naturalWidth,img.naturalHeight,w,h);stHadFrame=true}
+  else if(frozen){stX.imageSmoothingQuality="high";stX.drawImage(raw,0,0,w,h);stHadFrame=true}
+  else{const g=stX.createLinearGradient(0,0,w,h);g.addColorStop(0,"#151d3b");g.addColorStop(1,"#0b1022");stX.fillStyle=g;stX.fillRect(0,0,w,h);stX.fillStyle="#c7d2fe";stX.textAlign="center";stX.font=`800 ${Math.round(22*k/3)}px Nunito,sans-serif`;stX.fillText("📷 Start the camera",w/2,h/2-10*k/3);stX.fillStyle="#8e9ac0";stX.font=`700 ${Math.round(14*k/3)}px Nunito,sans-serif`;stX.fillText("or drop a photo here",w/2,h/2+22*k/3)}}
+ if(frozen&&stHadFrame){/* keep frozen picture */}
+ if(has("circ")){stX.save();stX.strokeStyle="#fff";stX.lineWidth=Math.max(3,4*k/3);stX.setLineDash([14,10]);stX.shadowColor="rgba(0,0,0,.6)";stX.shadowBlur=10;stX.beginPath();stX.arc(w/2,h/2,h*.15,0,7);stX.stroke();stX.restore()}
+ if(now-stLastAi>240){stLastAi=now;stAx.drawImage(stSwap?raw:aiv,0,0)}
+ stRAF=requestAnimationFrame(drawStage)}
+function syncStageButtons(){const on=!!stream;$("stCam").textContent=on?"■ Stop camera":"▶ Start camera";$("stFlip").disabled=!on;$("stFreeze").disabled=!src;$("stFreeze").textContent=frozen?"▶ Unfreeze":"❄ Freeze";
+ $("stSrc").textContent=frozen?"❄ Frozen":src==="cam"?"📷 Camera on":src==="img"?"🖼 Photo":"No camera";
+ const lv=!!liveT;$("stLive").hidden=!lv;const b=$("stLiveBtn");b.textContent=lv?"⏹ Live on":"⏺ Live";b.classList.toggle("on",lv)}
+const _updCam=updCam;updCam=function(){_updCam();syncStageButtons()};
+function renderStageChain(){$("stChain").innerHTML=blocks.map(b=>`<span class="stc" data-id="${b.id}"><i>${BL[b.t].i}</i>${esc(BL[b.t].n)}</span>`).join('<span class="muted" style="align-self:center">›</span>')}
+function renderStageTeach(){const card=$("stTeach");if(!card)return;const show=classes.length>0&&(has("pred")||has("train"));card.hidden=!show;if(!show)return;
+ const ch=$("stChips");ch.innerHTML="";classes.forEach(n=>{const b=el("button",n===sel?"on":"",esc(n)+`<em>${data[n].length}</em>`);b.onclick=()=>{sel=n;renderTeach()};ch.appendChild(b)})}
+const _renderTeach=renderTeach;renderTeach=function(){_renderTeach();renderStageTeach()};
+function setSwap(v){stSwap=v;stHadFrame=false;$("stSwap").classList.toggle("on",v);$("stPipL").textContent=v?"What you show":"What the AI sees"}
+function openStage(){showTab("build");setSwap(has("edge")&&!has("pred"));renderCoach();stage.hidden=false;document.body.classList.add("stageOn");const M=MODELS[curK];$("stIcon").textContent=M.i;$("stName").textContent=M.n;
+ renderStageChain();renderStageTeach();syncStageButtons();$("stDetails").appendChild($("out"));sizeStage();if(!stRAF)stRAF=requestAnimationFrame(drawStage);
+ if(!src)$("bSub").textContent="Press ▶ Start camera below, or drop a photo";$("stRun").focus()}
+function closeStage(){if(stage.hidden)return;if(document.fullscreenElement===stage)document.exitFullscreen();stage.hidden=true;document.body.classList.remove("stageOn");$("rp-out").appendChild($("out"))}
+function closeOverlays(){if(!stage.hidden){closeStage();return}if(innerWidth<900){setDrawer("left",false);setDrawer("right",false)}}
+["stageBtn","stageBtn2","stageBtn3"].forEach(id=>$(id).onclick=openStage);
+$("stClose").onclick=closeStage;$("stSwap").onclick=()=>setSwap(!stSwap);document.querySelector(".st-pip").onclick=()=>setSwap(!stSwap);$("stFs").onclick=()=>toggleFS(stage);
+$("stCam").onclick=()=>$("cam").click();$("stFlip").onclick=()=>$("flip").click();$("stFreeze").onclick=()=>{$("freeze").click();stHadFrame=false};
+$("stFile").onchange=e=>{usePhoto(e.target.files[0]);e.target.value=""};
+$("stRun").onclick=()=>run(false,false);$("stStep").onclick=()=>{if(liveT)$("live").click();run(false,true)};$("stLiveBtn").onclick=()=>{$("live").click();syncStageButtons()};
+$("stDet").onclick=()=>{const d=$("stDetails"),o=d.classList.toggle("open");$("stDet").textContent=o?"Hide":"Show"};
+const stv=$("stView");stv.addEventListener("dragover",e=>{e.preventDefault();stv.classList.add("over")});stv.addEventListener("dragleave",()=>stv.classList.remove("over"));stv.addEventListener("drop",e=>{e.preventDefault();stv.classList.remove("over");usePhoto(e.dataTransfer.files[0])});
+window.addEventListener("resize",()=>{if(!stage.hidden)sizeStage()});
+/* hold to record examples from the big screen */
+const stHold=$("stHold");let stRec=null;
+stHold.addEventListener("pointerdown",e=>{e.preventDefault();if(!sample())return;stHold.classList.add("rec");stHold.textContent="🔴 Recording…";stRec=setInterval(()=>{if(!sample())stStop()},160)});
+function stStop(){if(stRec){clearInterval(stRec);stRec=null}stHold.classList.remove("rec");stHold.textContent="🎥 Hold to add examples"}
+["pointerup","pointerleave","pointercancel"].forEach(ev=>stHold.addEventListener(ev,stStop));
+/* show each run's answer on the big screen */
+function updateStage(x){const M=MODELS[curK],bn=$("stBanner");
+ if(x.label){const lab=tr(x.label,x.lang);$("bLabel").textContent=lab;
+  $("bIcon").innerHTML=x.kind==="col"&&x.hex?`<span style="width:44px;height:44px;border-radius:12px;background:${x.hex};border:2px solid rgba(255,255,255,.5);display:block"></span>`:(x.label==="STOP"?"🛑":x.label==="GO"?"🟢":x.label==="WAIT"?"🟡":M.i);
+  $("bSub").textContent=lab!==x.label?x.label:(x.kind==="ai"?"The AI's guess":x.kind==="col"?"Colour found by rules":"Answer from the rules");
+  if(x.r){const c=Math.round(x.conf);$("bConf").hidden=false;$("bConf").querySelector("b").textContent=c+"%";$("stConfCard").hidden=false;$("stConf").innerHTML=x.r.ranks.slice(0,4).map(q=>`<div class="cbar"><span>${esc(q[0])}</span><div><i style="width:${q[1]}%"></i></div><span>${Math.round(q[1])}%</span></div>`).join("")+(c<60?'<div class="muted" style="margin-top:8px">⚠ Not very sure — teach more examples or try better light.</div>':"")}
+  else{$("bConf").hidden=true;$("stConfCard").hidden=true}
+  const tm=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});if(stHist[0]?.l!==lab){stHist.unshift({l:lab,c:x.r?Math.round(x.conf)+"%":"",t:tm});stHist.length=Math.min(stHist.length,6)}$("stHistCard").hidden=false;$("stHist").innerHTML=stHist.map(h=>`<div>• ${esc(h.l)} <b style="color:#a5b4fc">${h.c}</b><span>${h.t}</span></div>`).join("");
+  const f=fact(x.label);$("stFactCard").hidden=!has("info");$("stFact").textContent=f}
+ else{$("bConf").hidden=true;$("stConfCard").hidden=true;$("stFactCard").hidden=true;
+  if(has("pred")){$("bIcon").textContent="🧠";$("bLabel").textContent="Teach me first";$("bSub").textContent="Add examples for each class, then run again"}
+  else if(x.sum){$("bIcon").textContent=M.i;$("bLabel").textContent=x.sum;$("bSub").textContent="Objects counted by colour"}
+  else if(x.rgb){const c=x.rgb.map(Math.round);$("bIcon").innerHTML=`<span style="width:44px;height:44px;border-radius:12px;background:rgb(${c});border:2px solid rgba(255,255,255,.5);display:block"></span>`;$("bLabel").textContent="RGB "+c.join(", ");$("bSub").textContent=x.hsv?`Hue ${Math.round(x.hsv[0])}° · Saturation ${Math.round(x.hsv[1]*100)}% · Brightness ${Math.round(x.hsv[2]*100)}%`:"Average colour"}
+  else{$("bIcon").textContent=M.i;$("bLabel").textContent=has("edge")?"Edges found":"Done";$("bSub").textContent="Look at the picture and the step-by-step details"}
+  if(!has("pred")&&!$("stDetails").classList.contains("open"))$("stDet").click()}
+ if(!liveT||bn.dataset.l!==$("bLabel").textContent){bn.classList.remove("pop");void bn.offsetWidth;bn.classList.add("pop")}bn.dataset.l=$("bLabel").textContent;syncStageButtons()}
+
+
+const _render=render;render=function(){_render();$("stageBtn").classList.toggle("ready",!!$("vlist").querySelector(".ok"))};
+
+/* ================= COACH: what to do next ================= */
+let ranOnce=false;const NEED=5;
+function coachSteps(){const ok=!!$("vlist").querySelector(".ok"),ai=has("pred"),S=[];
+ S.push({d:ok,t:"Connect the blocks with arrows"});
+ S.push({d:!!src,t:"Start the camera or add a photo",a:["▶ Start camera",()=>$("cam").click()]});
+ if(ai){const rdy=classes.filter(c=>data[c].length>=NEED).length;S.push({d:classes.length>=2&&rdy===classes.length,t:classes.length?`Teach every class (${NEED}+ examples each) · ${rdy} of ${classes.length} ready`:"Add at least 2 classes and teach them",a:["🧠 Teach",()=>{if(stage.hidden)showRP("teach",true);else $("stTeach").scrollIntoView({behavior:"smooth",block:"center"})}]})}
+ S.push({d:ranOnce,t:"Press ▶ Run and see the answer",a:["▶ Run",()=>{if(stage.hidden)showRP("out",true);run(false,false)}]});return S}
+function renderCoach(){const S=coachSteps(),nx=S.findIndex(s=>!s.d),done=S.filter(s=>s.d).length;
+ ["coach","stCoach"].forEach(id=>{const c=$(id);if(!c)return;c.innerHTML=`<div class="chead"><b>${nx<0?"🎉 All steps done — keep testing!":"🧭 What to do next"}</b><span>${done}/${S.length}</span></div><div class="cprog"><i style="width:${100*done/S.length}%"></i></div>`;
+  S.forEach((s,i)=>{const r=el("div","cstep"+(s.d?" done":i===nx?" next":""),`<span class="cn">${s.d?"✔":i+1}</span><span class="ct">${s.t}</span>`);if(i===nx&&s.a){const b=el("button",id==="coach"?"btn sm":"sbtn",s.a[0]);b.onclick=s.a[1];r.appendChild(b)}c.appendChild(r)})})}
+const _r2=render;render=function(){_r2();renderCoach()};
+const _t2=renderTeach;renderTeach=function(){_t2();renderCoach()};
+const _u2=updCam;updCam=function(){_u2();renderCoach()};
+const _us=updateStage;updateStage=function(x){ranOnce=!has("pred")||!!x.r;_us(x);renderCoach();
+ if(has("pred")&&!x.r&&!liveT){toast("🧠 Teach the AI first — add examples for each class");if(stage.hidden)showRP("teach",true)}};
+
+/* ================= PRACTICE MODELS: ordered easy → hard ================= */
+function lvPill(M){return`<span class="pill lv lv${M.lv}">${LV[M.lv][0]} ${LV[M.lv][1]}</span>`}
+const _lm=loadModel;loadModel=function(k,q){ranOnce=false;stHist=[];_lm(k,q);const M=MODELS[k],i=MKEYS.indexOf(k);$("mLv").outerHTML=lvPill(M).replace('<span class="','<span id="mLv" class="');
+ $("prevM").disabled=i<=0;$("nextM").disabled=i>=MKEYS.length-1;renderCoach()};
+$("prevM").onclick=()=>{const i=MKEYS.indexOf(curK);if(i>0){loadModel(MKEYS[i-1]);renderLib()}};
+$("nextM").onclick=()=>{const i=MKEYS.indexOf(curK);if(i<MKEYS.length-1){loadModel(MKEYS[i+1]);renderLib()}};
+renderLib=function(){
+ const cats=["All",...new Set(MKEYS.map(k=>MODELS[k].cat))],cc=$("cchips");cc.innerHTML="";
+ cats.forEach(c=>{const n=c==="All"?MKEYS.length:MKEYS.filter(k=>MODELS[k].cat===c).length;const b=el("button","chip"+(c===libCat?" on":""),esc(c)+`<span class="n">${n}</span>`);b.onclick=()=>{libCat=c;renderLib()};cc.appendChild(b)});
+ const q=$("q").value.trim().toLowerCase(),g=$("mgrid");g.innerHTML="";let last=0;
+ MKEYS.forEach((k,i)=>{const M=MODELS[k];if(libCat!=="All"&&M.cat!==libCat)return;const hay=(M.n+" "+M.cat+" "+M.c.join(" ")+" "+M.g+" "+LV[M.lv][1]).toLowerCase();if(q&&!hay.includes(q))return;
+  if(M.lv!==last){last=M.lv;g.appendChild(el("div","lvh lv"+M.lv,`<b>${LV[M.lv][0]} ${LV[M.lv][1]}</b><span>${LV[M.lv][2]}</span>`))}
+  const b=el("button","mcard"+(k===curK?" on":""),`<span class="e">${M.i}</span><span style="min-width:0;flex:1"><b>${i+1}. ${esc(M.n)}</b><small>${M.rule?"⚙ Rules · "+M.b.length+" blocks":"🧠 Learns · "+(M.c.length?M.c.length+" classes":"your own classes")}</small><small>${M.c.length?esc(M.c.slice(0,4).join(", "))+(M.c.length>4?"…":""):esc(M.cat)}</small></span>${prog.tried[k]?'<span class="tried" title="You tried this one">✔</span>':""}`);
+  b.onclick=()=>{loadModel(k);closeLib()};g.appendChild(b)});
+ if(!g.children.length)g.appendChild(el("p","muted","No models match. Try another word, or make it yourself with ✨ My Own AI."))};
+
+$("openLib").onclick=openLib;$("closeLib").onclick=closeLib;$("q").oninput=renderLib;
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOverlays();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+/* ================= LESSONS ================= */
+const LESSONS=[
+["🤖","What is AI?",`<p><b>Artificial Intelligence (AI)</b> is when a computer does something that normally needs human thinking — like recognising a cat in a photo, understanding speech, or playing chess.</p><p><b>Computer Vision</b> is the part of AI that helps computers <i>see</i> and understand pictures and videos.</p><div class="key"><b>The 5 steps of making an AI</b><ol><li><b>Collect</b> pictures (examples).</li><li><b>Label</b> them: “this one is a Cat”.</li><li><b>Train</b>: the computer finds patterns in the numbers.</li><li><b>Predict</b>: show a new picture and the AI guesses.</li><li><b>Improve</b>: test it, find mistakes, add better examples.</li></ol></div><p>In this IDE you do all five steps yourself!</p>`,"farm"],
+["🔬","Pictures are numbers",`<p>A digital picture is a grid of tiny squares called <b>pixels</b>. Each pixel stores three numbers: how much <b style="color:#e53935">Red</b>, <b style="color:#2e9e44">Green</b> and <b style="color:#1e66f5">Blue</b> light it has. Each number goes from 0 (none) to 255 (full).</p><div class="swr"><div><i style="background:rgb(255,0,0)"></i>255, 0, 0</div><div><i style="background:rgb(255,255,0)"></i>255, 255, 0</div><div><i style="background:rgb(0,0,0)"></i>0, 0, 0</div><div><i style="background:rgb(255,255,255)"></i>255, 255, 255</div><div><i style="background:rgb(128,0,128)"></i>128, 0, 128</div></div><div class="key">Our camera picture is 240 × 180 = <b>43,200 pixels</b>. With 3 numbers each, that is <b>129,600 numbers</b> for one picture! The computer never “sees” a cat — only numbers.</div>`,"pixel"],
+["🎨","RGB and HSV colours",`<p>RGB is how screens mix light. But to <i>name</i> a colour, <b>HSV</b> is easier:</p><ul><li><b>H – Hue</b>: which colour, as an angle on a colour wheel. 0° red, 60° yellow, 120° green, 240° blue.</li><li><b>S – Saturation</b>: how strong the colour is (grey = 0%).</li><li><b>V – Value</b>: how bright (black = 0%).</li></ul><div class="wheel" role="img" aria-label="Colour wheel of hues"></div><div class="key">Why HSV? A red ball in the shadow has very different RGB numbers, but its <b>hue stays red</b>. So the rule “hue near 0° = Red” still works.</div>`,"col"],
+["🚦","Rules vs learning",`<p>There are two ways to make a computer smart:</p><table><tr><th>⚙ Rules</th><th>🧠 Learning</th></tr><tr><td>People write the rules: IF hue is 0–15° THEN Red.</td><td>People give examples; the computer finds the pattern.</td></tr><tr><td>Great for simple, clear jobs (traffic lights, colours).</td><td>Great for messy jobs (cats vs dogs) where rules are too hard to write.</td></tr><tr><td>Easy to explain.</td><td>Needs lots of good examples.</td></tr></table><p>Try writing a rule for “cat”. Pointy ears? Some dogs have them too! That is why we use learning.</p>`,"traffic"],
+["🧹","Filters clean the picture",`<p>Before an AI looks, we often <b>prepare</b> the picture:</p><ul><li><b>Grayscale</b>: brightness = 0.3×R + 0.59×G + 0.11×B.</li><li><b>Blur</b>: each pixel becomes the average of its 9 neighbours. Removes noise.</li><li><b>Black & White</b>: brighter than average → white, else black.</li><li><b>Edge Finder</b>: compares the left/right and up/down neighbours. A big difference means an edge.</li></ul><div class="key">Watch the <b>“What the AI sees”</b> screen in the Build tab while you add and remove these blocks.</div>`,"edge"],
+["🧩","Features: a picture's ID card",`<p>Comparing all 129,600 numbers would be slow and fussy. So our AI makes a short summary called a <b>feature list</b> — 320 numbers:</p><ul><li><b>300</b> colour numbers from a tiny 10×10 version of the middle of the picture.</li><li><b>12</b> numbers counting how much of each hue (red, orange, yellow…).</li><li><b>8</b> numbers saying which way the edges point (shape clues).</li></ul><div class="key">Two pictures of the same thing should have <b>similar feature numbers</b>. That is the whole trick!</div>`,"shapes"],
+["🏘","k-Nearest Neighbours",`<p>Imagine a new student joins your class. To guess which sports team they like, you could ask the <b>k</b> people who sit nearest to them and take a vote. That is <b>k-Nearest Neighbours (kNN)</b>!</p><p>Here each fruit is a dot. Across = how red it is. Up = how long it is. <b>Click to add dots, then pick ⭐ Test and click anywhere.</b></p><div class="row" style="margin:8px 0"><button class="btn sm" id="kA">🍎 Add Apple</button><button class="btn sec sm" id="kB">🍌 Add Banana</button><button class="btn sec sm" id="kT">⭐ Test a fruit</button><button class="btn sec sm" id="kC">Clear</button><label class="muted">k = <b id="kkv">3</b> <input type="range" id="kk" min="1" max="9" step="2" value="3"></label></div><canvas id="kpg" width="520" height="320" aria-label="k-nearest neighbours playground"></canvas><p class="muted" id="kres">Pick ⭐ Test a fruit, then click on the board.</p>`,"fruits"],
+["📸","Good training data",`<ul><li><b>Variety</b>: different angles, distances, lights and backgrounds.</li><li><b>Balance</b>: about the same number of examples in every class.</li><li><b>Enough</b>: start with 15–20 per class.</li><li><b>Clean</b>: delete blurry or wrong examples (tap them in the gallery).</li><li><b>A “Nothing” class</b>: teach what the empty background looks like, so the AI can say “nothing here”.</li></ul><div class="key">“Garbage in, garbage out”: an AI is only as good as the examples you give it.</div>`,"custom"],
+["🧪","Testing your AI",`<p><b>Accuracy</b> = correct guesses ÷ total guesses × 100. 18 right out of 20 = 90%.</p><p>The <b>confusion matrix</b> shows which classes get mixed up. If many Pens are guessed as Pencils, add more varied examples of both.</p><div class="key"><b>Overfitting</b>: if all your examples are nearly the same picture, the AI only learns that one picture. It scores high in the test, but fails on a new object. Always test with things it has never seen!</div>`,"objects"],
+["⚖️","Bias and fairness",`<p>If all your cat examples are orange cats, your AI may not recognise a black cat. It is not “wrong” — it learned only what you showed it. This is called <b>bias</b>.</p><p>Real face-recognition systems have worked worse for some groups of people because their training photos were not varied enough.</p><div class="key"><b>Fair AI needs diverse data</b>: many kinds of people, places, lights and objects.</div>`,"emotions"],
+["🌍","AI vision in the real world",`<ul><li>🩺 Doctors use AI to spot problems in X-rays and eye scans.</li><li>🌾 Farmers photograph leaves to find crop diseases early.</li><li>🐅 Camera traps help count tigers in Indian forests.</li><li>🚗 Cars read road signs and watch for people crossing.</li><li>♻️ Recycling plants sort plastic, paper and metal.</li><li>👓 Phone apps read text and money aloud for blind people.</li></ul>`,"plant"],
+["🛡","Be a responsible AI maker",`<ul><li>📷 <b>Ask first</b> before taking photos of people.</li><li>🤔 <b>AI can be wrong.</b> A human should check important decisions.</li><li>🔒 <b>Keep data private.</b> This IDE keeps your examples only in your own browser.</li><li>💛 <b>Be kind.</b> Never use AI to tease, copy or harm others.</li></ul><div class="key">Great AI makers ask: “Is it fair? Is it safe? Who could it hurt?”</div>`,"mask"]];
+let curL=0;
+function renderLessons(){const nav=$("lnav");nav.innerHTML="";LESSONS.forEach((L,i)=>{const b=el("button",i===curL?"on":"",`<span>${L[0]}</span><span>${i+1}. ${L[1]}</span>${prog.read[i]?'<span class="ck">✔</span>':""}`);b.onclick=()=>{curL=i;renderLessons()};nav.appendChild(b)});
+ const L=LESSONS[curL],M=MODELS[L[3]];$("lesson").innerHTML=`<div class="muted">Lesson ${curL+1} of ${LESSONS.length}</div><h3>${L[0]} ${L[1]}</h3>${L[2]}<div class="row" style="margin-top:16px"><button class="btn" id="tryIt">Try it: ${M.i} ${M.n}</button>${curL<LESSONS.length-1?'<button class="btn sec" id="nextL">Next lesson →</button>':""}</div>`;
+ $("tryIt").onclick=()=>{loadModel(L[3]);showTab("build");scrollTo({top:0,behavior:"smooth"})};if($("nextL"))$("nextL").onclick=()=>{curL++;renderLessons();scrollTo({top:0,behavior:"smooth"})};
+ if(!prog.read[curL]){prog.read[curL]=1;saveProg();if(Object.keys(prog.read).length>=5)award("learn");setTimeout(()=>{const b=$("lnav").children[curL];if(b&&!b.querySelector(".ck"))b.insertAdjacentHTML("beforeend",'<span class="ck">✔</span>')},0)}
+ if($("kpg"))initKnn()}
+function initKnn(){const cv=$("kpg"),q=cv.getContext("2d");let mode="T",k=3,test=null;
+ let pts=[[400,230,"A"],[430,250,"A"],[380,260,"A"],[450,210,"A"],[410,190,"A"],[360,220,"A"],[120,70,"B"],[90,100,"B"],[150,50,"B"],[80,40,"B"],[140,110,"B"],[180,80,"B"]].map(p=>({x:p[0],y:p[1],c:p[2]}));
+ const COL={A:"#e8590c",B:"#d4a106"};
+ function draw(){const cs=getComputedStyle(document.documentElement),w=cv.width,h=cv.height;q.fillStyle=cs.getPropertyValue("--paper").trim();q.fillRect(0,0,w,h);q.strokeStyle=cs.getPropertyValue("--line").trim();q.lineWidth=1;for(let X=40;X<w;X+=40){q.beginPath();q.moveTo(X,0);q.lineTo(X,h);q.stroke()}for(let Y=40;Y<h;Y+=40){q.beginPath();q.moveTo(0,Y);q.lineTo(w,Y);q.stroke()}
+  q.fillStyle=cs.getPropertyValue("--mut").trim();q.font="bold 13px sans-serif";q.textAlign="right";q.fillText("more red →",w-8,h-8);q.textAlign="left";q.fillText("↑ longer",8,18);
+  let near=[];if(test){near=pts.map(p=>({p,d:Math.hypot(p.x-test.x,p.y-test.y)})).sort((a,b)=>a.d-b.d).slice(0,k);q.strokeStyle=cs.getPropertyValue("--ink").trim();q.lineWidth=1.5;near.forEach(o=>{q.beginPath();q.moveTo(test.x,test.y);q.lineTo(o.p.x,o.p.y);q.stroke()});if(near.length){q.setLineDash([5,5]);q.beginPath();q.arc(test.x,test.y,near[near.length-1].d+9,0,7);q.stroke();q.setLineDash([])}}
+  pts.forEach(p=>{q.fillStyle=COL[p.c];q.beginPath();q.arc(p.x,p.y,8,0,7);q.fill();q.font="13px sans-serif";q.textAlign="center";q.fillText(p.c==="A"?"🍎":"🍌",p.x,p.y-11)});
+  if(test){let a=near.filter(o=>o.p.c==="A").length,b=near.length-a;const win=!near.length?null:a>b?"A":"B";q.font="30px sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText("⭐",test.x,test.y);q.textBaseline="alphabetic";
+   $("kres").innerHTML=near.length?`The ${near.length} nearest: <b>${a}</b> 🍎 and <b>${b}</b> 🍌 → the AI says <b>${win==="A"?"🍎 Apple":"🍌 Banana"}</b> (${Math.round(Math.max(a,b)/near.length*100)}% confident). Change k and see if the answer changes!`:"Add some dots first."}}
+ function setMode(mo){mode=mo;["kA","kB","kT"].forEach(id=>$(id).className="btn sm"+((id==="kA"&&mo==="A")||(id==="kB"&&mo==="B")||(id==="kT"&&mo==="T")?"":" sec"))}
+ $("kA").onclick=()=>setMode("A");$("kB").onclick=()=>setMode("B");$("kT").onclick=()=>setMode("T");$("kC").onclick=()=>{pts=[];test=null;$("kres").textContent="Board cleared. Add apples and bananas!";draw()};
+ $("kk").oninput=e=>{k=+e.target.value;$("kkv").textContent=k;draw()};
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*cv.width/r.width,Y=(e.clientY-r.top)*cv.height/r.height;if(mode==="T")test={x:X,y:Y};else pts.push({x:X,y:Y,c:mode});draw()};
+ setMode("T");test={x:270,y:170};draw()}
+
+/* ================= QUIZ ================= */
+const QUIZ=[["A picture on a computer is made of tiny squares called…",["Pixels","Atoms","Bricks","Lines"],0,"Pixels are the tiny squares that make up every digital picture."],
+["RGB (255, 0, 0) is which colour?",["Red","Green","Blue","White"],0,"Full red, no green, no blue = pure red."],
+["In HSV, what does Hue tell us?",["Which colour it is","How bright it is","How big it is","How heavy it is"],0,"Hue is the colour's angle on the colour wheel."],
+["The Traffic Light Robot says STOP when it sees red. It is using…",["A rule written by people","Learning from examples","The internet","Guessing"],0,"IF red THEN STOP is a rule a person wrote."],
+["Before training, every example needs a…",["Label","Password","Sound","Price"],0,"The label tells the AI what the example is."],
+["How does k-Nearest Neighbours decide?",["The most similar examples vote","It picks randomly","It asks the teacher","It counts only red pixels"],0,"It finds the k closest examples and takes a vote."],
+["Your AI thinks black cats are dogs. What is the best fix?",["Add photos of black cats labelled Cat","Delete the Cat class","Turn off the camera","Use k = 1"],0,"The AI only knows what you show it. Give it variety!"],
+["18 correct out of 20 tests is what accuracy?",["90%","18%","20%","2%"],0,"18 ÷ 20 × 100 = 90%."],
+["The Edge Finder looks for…",["Places where brightness changes quickly","The corners of the screen","Only red pixels","Faces"],0,"Edges are sudden changes in brightness — outlines."],
+["Which is a responsible way to use AI vision?",["Ask people before taking their photo","Secretly film classmates","Always trust the AI","Share friends' photos online"],0,"Respect privacy and ask first."]];
+let qa={};
+function renderQuiz(){const Z=$("quiz");Z.innerHTML="";let score=0,done=0;
+ QUIZ.forEach((q,i)=>{const order=q[1].map((t,j)=>j);for(let s=order.length-1;s>0;s--){const r=(i*7+s*3)%(s+1);[order[s],order[r]]=[order[r],order[s]]}
+  const d=el("div","card q",`<h4>${i+1}. ${q[0]}</h4>`);const ans=qa[i];if(ans!==undefined){done++;if(ans===q[2])score++}
+  order.forEach(j=>{const b=el("button","opt",esc(q[1][j]));if(ans!==undefined){b.disabled=true;if(j===q[2])b.classList.add("right");else if(j===ans)b.classList.add("wrong")}b.onclick=()=>{qa[i]=j;renderQuiz()};d.appendChild(b)});
+  if(ans!==undefined)d.appendChild(el("div","expl",(ans===q[2]?"✔ Correct! ":"✘ Not quite. ")+q[3]));Z.appendChild(d)});
+ $("qscore").textContent=`Score: ${score} / ${QUIZ.length}`+(done===QUIZ.length?(score>=8?" 🏆":" — try again!"):"");
+ if(done===QUIZ.length&&score>=8)award("quiz")}
+$("qreset").onclick=()=>{qa={};renderQuiz()};
+
+/* ================= TABS & THEME ================= */
+function showTab(t){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t?"true":"false"));document.body.dataset.view=t;if(t!=="build")closeStage();["build","models","learn","quiz","badges"].forEach(v=>$("v-"+v).hidden=v!==t);if(t==="models"){renderLib();scrollTo({top:0})}if(t==="learn")renderLessons();if(t==="quiz")renderQuiz();if(t==="badges")renderBadges();if(t==="build")requestAnimationFrame(()=>{if(needsFit)fitView(false);else drawWires()})}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("aivs2_theme",r.dataset.theme)}catch(e){}if(!$("v-learn").hidden&&$("kpg"))initKnn()};
+try{const th=localStorage.getItem("aivs2_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+/* ================= INIT ================= */
+buildPalette();renderBadges();loadModel(MODELS[prog.last]?prog.last:MKEYS[0],true);updCam();
+document.body.dataset.view="build";
+</script>
+</body></html>

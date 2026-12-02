@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Class labs are copied in by `npm run sync-labs`; they are not website code.
+    "lab-content/**",
   ]),
 ]);
 

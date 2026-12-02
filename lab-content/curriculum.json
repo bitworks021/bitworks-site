@@ -1,0 +1,1466 @@
+{
+ "4": {
+  "bigQuestion": "What is AI? How can a computer learn from examples?",
+  "outcomes": [
+   {
+    "strand": "C",
+    "text": "Connect blocks into a working pipeline (camera → model → answer) and run it"
+   },
+   {
+    "strand": "L",
+    "text": "Explain the difference between a rule (\"if it is mostly red, say red\") and learning from examples"
+   },
+   {
+    "strand": "L",
+    "text": "Explain that the AI compares a new picture with the examples it was taught and picks the closest match"
+   },
+   {
+    "strand": "D",
+    "text": "Show that more, clearer and more varied photos usually make the AI better"
+   },
+   {
+    "strand": "D",
+    "text": "Spot when an AI is just guessing: with 10 choices, 10% right is the same as guessing"
+   },
+   {
+    "strand": "R",
+    "text": "Ask before taking a photo of a person, and say one way an AI could be unfair or wrong"
+   }
+  ],
+  "units": [
+   {
+    "title": "Unit A: How computers see (rules)",
+    "lessons": [
+     {
+      "n": "1",
+      "title": "Pictures are made of dots",
+      "experiments": "2 Pixel Explorer",
+      "strands": [
+       "L"
+      ],
+      "goal": "A photo is a grid of coloured dots (pixels)"
+     },
+     {
+      "n": "2",
+      "title": "Counting colours",
+      "experiments": "1 Colour Counter",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "A computer can count pixels of each colour"
+     },
+     {
+      "n": "3",
+      "title": "A colour fingerprint",
+      "experiments": "3 Colour Fingerprint",
+      "strands": [
+       "L"
+      ],
+      "goal": "A picture can be turned into a list of numbers"
+     },
+     {
+      "n": "4",
+      "title": "Finding outlines",
+      "experiments": "4 Edge Vision",
+      "strands": [
+       "L"
+      ],
+      "goal": "Edges are where the colour changes quickly"
+     },
+     {
+      "n": "5",
+      "title": "Rule robot: light meter",
+      "experiments": "5 Light Meter",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "A rule uses a number and a limit (\"if brighter than…\")"
+     },
+     {
+      "n": "6",
+      "title": "Rule robot: colours and traffic lights",
+      "experiments": "7 Colour Identifier, 8 Traffic Light Robot",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "People write rules, and rules can break in new situations"
+     }
+    ]
+   },
+   {
+    "title": "Unit B: Teach the AI (2–3 classes)",
+    "lessons": [
+     {
+      "n": "7",
+      "title": "My first taught AI",
+      "experiments": "9 Healthy or Junk",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Teach = give labelled examples; Predict = the AI picks the closest"
+     },
+     {
+      "n": "8",
+      "title": "Living or non-living",
+      "experiments": "10 Living or Non-living",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "The AI only knows what its examples show"
+     },
+     {
+      "n": "9",
+      "title": "Banana ripeness",
+      "experiments": "15 Banana Ripeness",
+      "strands": [
+       "D"
+      ],
+      "goal": "Three classes; colour helps the AI here"
+     },
+     {
+      "n": "10",
+      "title": "Plant doctor",
+      "experiments": "14 Plant Doctor",
+      "strands": [
+       "D"
+      ],
+      "goal": "Real uses of AI in farming"
+     },
+     {
+      "n": "11",
+      "title": "Rules vs learning",
+      "experiments": "Learning versions of 5, 7, 8 (import into *50. My Own AI*)",
+      "strands": [
+       "L"
+      ],
+      "goal": "Compare the rule model and the taught model on the same picture"
+     }
+    ]
+   },
+   {
+    "title": "Unit C: Harder problems, more classes",
+    "lessons": [
+     {
+      "n": "12",
+      "title": "Sky and weather",
+      "experiments": "19 Sky & Weather",
+      "strands": [
+       "D"
+      ],
+      "goal": "4 classes: harder, so accuracy drops"
+     },
+     {
+      "n": "13",
+      "title": "Waste sorter",
+      "experiments": "30 Waste Sorter",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "AI that helps the environment"
+     },
+     {
+      "n": "14",
+      "title": "Currency notes",
+      "experiments": "41 Currency Notes",
+      "strands": [
+       "D"
+      ],
+      "goal": "Six classes; look at which notes get mixed up"
+     },
+     {
+      "n": "15",
+      "title": "Road signs",
+      "experiments": "29 Road Signs",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Why a mistake here could be dangerous"
+     }
+    ]
+   },
+   {
+    "title": "Unit D: When AI fails, and fairness (teacher-led lessons N1–N4 below)",
+    "lessons": [
+     {
+      "n": "16",
+      "title": "N1 · Why did the AI fail?",
+      "experiments": "33 Letters A–E (8.5%), 49 Handwritten Digits (10%)",
+      "strands": [
+       "D",
+       "L"
+      ],
+      "goal": "The colour fingerprint cannot see shapes, so it can only guess"
+     },
+     {
+      "n": "17",
+      "title": "N2 · Fair test",
+      "experiments": "13 Helmet Check",
+      "strands": [
+       "D"
+      ],
+      "goal": "Teach with 5 photos, then 20; test with the *same* new photos"
+     },
+     {
+      "n": "18",
+      "title": "N3 · Whose photo is it?",
+      "experiments": "11 Mask Check (with volunteers)",
+      "strands": [
+       "R"
+      ],
+      "goal": "Photos belong to people, so ask first"
+     },
+     {
+      "n": "19",
+      "title": "N4 · Robot or person?",
+      "experiments": "Unplugged",
+      "strands": [
+       "R"
+      ],
+      "goal": "Some decisions need a human"
+     }
+    ]
+   },
+   {
+    "title": "Unit E: My own AI",
+    "lessons": [
+     {
+      "n": "20",
+      "title": "Plan my AI",
+      "experiments": "50 My Own AI",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Choose 2–3 classes and plan the photos"
+     },
+     {
+      "n": "21",
+      "title": "Collect balanced photos",
+      "experiments": "50 My Own AI",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "The same number of photos for each class, taken with permission"
+     },
+     {
+      "n": "22",
+      "title": "Teach and test",
+      "experiments": "50 My Own AI",
+      "strands": [
+       "D"
+      ],
+      "goal": "Test with photos the AI has not seen"
+     },
+     {
+      "n": "23",
+      "title": "Improve",
+      "experiments": "50 My Own AI",
+      "strands": [
+       "D"
+      ],
+      "goal": "Add the photos it got wrong, then test again"
+     },
+     {
+      "n": "24",
+      "title": "Review and quiz",
+      "experiments": "n/a",
+      "strands": [],
+      "goal": "Exit quiz (below)"
+     },
+     {
+      "n": "25–27",
+      "title": "Capstone",
+      "experiments": "50 My Own AI",
+      "strands": [],
+      "goal": "See the brief below"
+     }
+    ]
+   }
+  ],
+  "extensions": ""
+ },
+ "5": {
+  "bigQuestion": "How do I write Python that sees, and how do I know if it works?",
+  "outcomes": [
+   {
+    "strand": "C",
+    "text": "Write Python with variables, `input()`, `if/elif/else`, `for`/`while` loops, lists, dictionaries and functions"
+   },
+   {
+    "strand": "C",
+    "text": "Read and change a camera program: look → think (AI) → draw → show"
+   },
+   {
+    "strand": "L",
+    "text": "Explain that a pre-trained model (YuNet, SFace, FER+) learned from thousands of labelled photos"
+   },
+   {
+    "strand": "L",
+    "text": "Explain confidence and a threshold, and the trade-off between \"Unknown\" and wrong names"
+   },
+   {
+    "strand": "D",
+    "text": "Collect a dataset, split it into training and test photos, and work out accuracy %"
+   },
+   {
+    "strand": "D",
+    "text": "Run a fair experiment that changes only one thing (number of photos, amount of light)"
+   },
+   {
+    "strand": "R",
+    "text": "Get consent before collecting faces, hide people who did not agree, and delete data on request"
+   },
+   {
+    "strand": "R",
+    "text": "Explain why emotion AI reads expressions, not feelings"
+   }
+  ],
+  "units": [
+   {
+    "title": "Unit A: Python foundations (the one full Python course)",
+    "lessons": [
+     {
+      "n": "1",
+      "title": "Hello, variables",
+      "experiments": "1, 2",
+      "strands": [
+       "C"
+      ],
+      "goal": "print, comments, variables, types"
+     },
+     {
+      "n": "2",
+      "title": "Ask and decide",
+      "experiments": "4, 5",
+      "strands": [
+       "C"
+      ],
+      "goal": "`input()`, `int()`, if/elif/else"
+     },
+     {
+      "n": "3",
+      "title": "Lists and loops",
+      "experiments": "6, 7, 8",
+      "strands": [
+       "C"
+      ],
+      "goal": "lists, `for`, `while`, counting down"
+     },
+     {
+      "n": "4",
+      "title": "Functions and dictionaries",
+      "experiments": "9, 10",
+      "strands": [
+       "C"
+      ],
+      "goal": "`def`, return, key → value"
+     }
+    ]
+   },
+   {
+    "title": "Unit B: Pictures are numbers",
+    "lessons": [
+     {
+      "n": "5",
+      "title": "Draw and colour",
+      "experiments": "11, 12, 13",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "A picture is an array; colours are BGR numbers"
+     },
+     {
+      "n": "6",
+      "title": "Pixels and gray",
+      "experiments": "14, 16",
+      "strands": [
+       "L"
+      ],
+      "goal": "Each pixel is a number from 0 to 255"
+     },
+     {
+      "n": "7",
+      "title": "How AI sees outlines",
+      "experiments": "19 (20 extension)",
+      "strands": [
+       "L"
+      ],
+      "goal": "Edges are the first step of many vision AIs"
+     }
+    ]
+   },
+   {
+    "title": "Unit C: Camera magic",
+    "lessons": [
+     {
+      "n": "8",
+      "title": "Live camera",
+      "experiments": "21, 22",
+      "strands": [
+       "C"
+      ],
+      "goal": "The camera loop runs many frames per second"
+     },
+     {
+      "n": "9",
+      "title": "Light meter and motion",
+      "experiments": "26, 27",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "Rules on numbers: brightness and change between frames"
+     },
+     {
+      "n": "10",
+      "title": "Colour tracker",
+      "experiments": "28",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "Hand-written colour rules, and where they break"
+     }
+    ]
+   },
+   {
+    "title": "Unit D: Face AI",
+    "lessons": [
+     {
+      "n": "11",
+      "title": "Find and count faces",
+      "experiments": "31, 32",
+      "strands": [
+       "L"
+      ],
+      "goal": "A neural network (YuNet) finds faces"
+     },
+     {
+      "n": "12",
+      "title": "How sure is the AI?",
+      "experiments": "37",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Every guess comes with a confidence score"
+     },
+     {
+      "n": "13",
+      "title": "Collect a dataset (with consent)",
+      "experiments": "38",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Consent first; varied photos make better data"
+     },
+     {
+      "n": "14",
+      "title": "Train and test the recognizer",
+      "experiments": "39",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Training makes face fingerprints; the threshold sets \"Unknown\""
+     },
+     {
+      "n": "15",
+      "title": "Emotion scores",
+      "experiments": "40",
+      "strands": [
+       "L"
+      ],
+      "goal": "FER+ outputs a probability for each expression"
+     }
+    ]
+   },
+   {
+    "title": "Unit E: The four Class 5 projects",
+    "lessons": [
+     {
+      "n": "16",
+      "title": "Project 1: Face to name, then attendance",
+      "experiments": "41, 42",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "Pipeline + saving to CSV"
+     },
+     {
+      "n": "17",
+      "title": "Project 2: Face to emotion",
+      "experiments": "43",
+      "strands": [
+       "C"
+      ],
+      "goal": "Emotion + icon + message"
+     },
+     {
+      "n": "18",
+      "title": "Project 3: Mask sensing",
+      "experiments": "45",
+      "strands": [
+       "L"
+      ],
+      "goal": "A rule-based \"AI\" (colour rule) vs a learned model"
+     },
+     {
+      "n": "19",
+      "title": "Project 4: Number of faces control",
+      "experiments": "47",
+      "strands": [
+       "C"
+      ],
+      "goal": "Counting, limits, alerts"
+     }
+    ]
+   },
+   {
+    "title": "Unit F: AI Scientist (new Level 6)",
+    "lessons": [
+     {
+      "n": "20",
+      "title": "Train vs test",
+      "experiments": "51",
+      "strands": [
+       "D"
+      ],
+      "goal": "Test with secret photos; accuracy per person"
+     },
+     {
+      "n": "21",
+      "title": "When does face AI fail?",
+      "experiments": "53 (52 extension)",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "AI fails in poor conditions, which can be unfair to some people"
+     },
+     {
+      "n": "22",
+      "title": "Expression is not feeling",
+      "experiments": "54",
+      "strands": [
+       "L",
+       "R"
+      ],
+      "goal": "Emotion AI can be confidently wrong"
+     },
+     {
+      "n": "23",
+      "title": "Consent and privacy",
+      "experiments": "55, 36",
+      "strands": [
+       "R"
+      ],
+      "goal": "Safe by default: hide anyone not on the consent list"
+     },
+     {
+      "n": "24",
+      "title": "My data, my choice",
+      "experiments": "56",
+      "strands": [
+       "R",
+       "C"
+      ],
+      "goal": "See what is stored; delete on request; retrain"
+     },
+     {
+      "n": "25–27",
+      "title": "Capstone",
+      "experiments": "49 or 50 + a test report",
+      "strands": [],
+      "goal": "See the brief below"
+     }
+    ]
+   }
+  ],
+  "extensions": "3, 15, 17, 18, 20, 23–25, 29–30, 33–36, 44, 46, 48, 52."
+ },
+ "6": {
+  "bigQuestion": "How can AI understand my hands, and can I teach it something new?",
+  "outcomes": [
+   {
+    "strand": "C",
+    "text": "Write programs where `update()` runs every frame, using `global` variables to remember things between frames"
+   },
+   {
+    "strand": "C",
+    "text": "Build a state machine (ready → look → result) and use nested dictionaries"
+   },
+   {
+    "strand": "L",
+    "text": "Explain that hand AI finds 21 landmarks, and that gestures are rules written on those points"
+   },
+   {
+    "strand": "L",
+    "text": "Code a nearest-neighbour model that learns a new sign from examples (rules vs learning)"
+   },
+   {
+    "strand": "D",
+    "text": "Measure accuracy for each gesture, build a confusion table, and test under different conditions"
+   },
+   {
+    "strand": "R",
+    "text": "Explain *privacy by design* (keep only the data you need) and test whether an AI is fair to different hands and people"
+   }
+  ],
+  "units": [
+   {
+    "title": "Unit A: Python revision through hands (quick, as this was taught in Class 5)",
+    "lessons": [
+     {
+      "n": "1",
+      "title": "Hello Studio, `update()`",
+      "experiments": "1, 2",
+      "strands": [
+       "C"
+      ],
+      "goal": "`update()` runs again and again, every frame"
+     },
+     {
+      "n": "2",
+      "title": "Counting fingers",
+      "experiments": "3, 7",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "`finger_count()`, lists of 0s and 1s"
+     },
+     {
+      "n": "3",
+      "title": "Decisions",
+      "experiments": "8, 14",
+      "strands": [
+       "C"
+      ],
+      "goal": "if/elif with live data; left vs right hand"
+     },
+     {
+      "n": "4",
+      "title": "Gesture names",
+      "experiments": "9, 6",
+      "strands": [
+       "L"
+      ],
+      "goal": "Gestures are rules on finger positions"
+     },
+     {
+      "n": "5",
+      "title": "Talk and sound",
+      "experiments": "12, 13",
+      "strands": [
+       "C"
+      ],
+      "goal": "`speak()`, `beep()`, `changed()`"
+     }
+    ]
+   },
+   {
+    "title": "Unit B: Position, drawing and memory",
+    "lessons": [
+     {
+      "n": "6",
+      "title": "Follow my finger",
+      "experiments": "10, 16",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "x and y of a landmark; drawing at a point"
+     },
+     {
+      "n": "7",
+      "title": "Air pen",
+      "experiments": "17",
+      "strands": [
+       "C"
+      ],
+      "goal": "Remembering the last point (variables between frames)"
+     },
+     {
+      "n": "8",
+      "title": "Pinch controls",
+      "experiments": "19, 21",
+      "strands": [
+       "L"
+      ],
+      "goal": "Distance between two landmarks"
+     },
+     {
+      "n": "9",
+      "title": "Rock Paper Scissors (rules)",
+      "experiments": "22",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "A game built on gesture rules"
+     },
+     {
+      "n": "10",
+      "title": "Gesture password",
+      "experiments": "23",
+      "strands": [
+       "C"
+      ],
+      "goal": "Lists + a step counter = a simple state machine"
+     },
+     {
+      "n": "11",
+      "title": "Finger maths quiz",
+      "experiments": "29",
+      "strands": [
+       "C"
+      ],
+      "goal": "`hold()`; a timed answer"
+     },
+     {
+      "n": "12",
+      "title": "Mood mirror and calculator",
+      "experiments": "32, 34",
+      "strands": [
+       "C"
+      ],
+      "goal": "Dictionaries; two hands at once"
+     }
+    ]
+   },
+   {
+    "title": "Unit C: Games (choose one per student or pair)",
+    "lessons": [
+     {
+      "n": "13–14",
+      "title": "Build a game",
+      "experiments": "36 Hand Pong, 40 Brick Breaker, 44 Simon Says or 45 Paint Studio",
+      "strands": [
+       "C"
+      ],
+      "goal": "Game loop, score, states"
+     }
+    ]
+   },
+   {
+    "title": "Unit D: AI Scientist (new Level 4)",
+    "lessons": [
+     {
+      "n": "15",
+      "title": "How good is the gesture AI?",
+      "experiments": "51",
+      "strands": [
+       "D"
+      ],
+      "goal": "Accuracy per gesture"
+     },
+     {
+      "n": "16",
+      "title": "Confusion detective",
+      "experiments": "52",
+      "strands": [
+       "D",
+       "C"
+      ],
+      "goal": "Nested dictionaries; look-alike gestures"
+     },
+     {
+      "n": "17",
+      "title": "Near or far?",
+      "experiments": "53",
+      "strands": [
+       "D"
+      ],
+      "goal": "Testing under different conditions (robustness)"
+     },
+     {
+      "n": "18",
+      "title": "Rules vs learning",
+      "experiments": "54 (compare with 22)",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "Code nearest neighbour: examples, difference, 5 votes"
+     },
+     {
+      "n": "19",
+      "title": "Is it fair?",
+      "experiments": "55",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Compare accuracy between hands and classmates"
+     },
+     {
+      "n": "20",
+      "title": "Privacy mode",
+      "experiments": "56",
+      "strands": [
+       "R"
+      ],
+      "goal": "The AI needs only dots, not your face or room"
+     }
+    ]
+   },
+   {
+    "title": "Unit E: Capstone preparation",
+    "lessons": [
+     {
+      "n": "21",
+      "title": "Plan a gesture app",
+      "experiments": "n/a",
+      "strands": [],
+      "goal": "A user, a purpose, the gestures needed"
+     },
+     {
+      "n": "22–23",
+      "title": "Build",
+      "experiments": "your own",
+      "strands": [
+       "C"
+      ],
+      "goal": ""
+     },
+     {
+      "n": "24",
+      "title": "Test with 51/52 methods",
+      "experiments": "your own",
+      "strands": [
+       "D"
+      ],
+      "goal": "Accuracy + one confusion found"
+     },
+     {
+      "n": "25–27",
+      "title": "Capstone",
+      "experiments": "",
+      "strands": [],
+      "goal": "See the brief below"
+     }
+    ]
+   }
+  ],
+  "extensions": "4, 5, 11, 15, 18, 20, 24–28, 30, 31, 33, 35, 37–39, 41–43, 46–50."
+ },
+ "7": {
+  "bigQuestion": "How are real AI systems built and checked, and should we build them?",
+  "outcomes": [
+   {
+    "strand": "C",
+    "text": "Write multi-part programs with functions and parameters, try/except, and data tables (`Sheet`)"
+   },
+   {
+    "strand": "L",
+    "text": "Code a nearest-neighbour classifier on pixels and explain it"
+   },
+   {
+    "strand": "L",
+    "text": "Explain how a language model predicts the next word, and why chatbots can hallucinate"
+   },
+   {
+    "strand": "L",
+    "text": "Choose the right tool for a job: face, pose, object, teachable model, OCR or speech"
+   },
+   {
+    "strand": "D",
+    "text": "Build an accuracy scorecard and confusion table; show how unbalanced data creates bias; run a fairness audit using averages"
+   },
+   {
+    "strand": "R",
+    "text": "Judge a real AI use for fairness, privacy, consent and human oversight; design for privacy; use GenAI honestly"
+   }
+  ],
+  "units": [
+   {
+    "title": "Lessons",
+    "lessons": [
+     {
+      "n": "1",
+      "title": "Python check",
+      "experiments": "11, 14, 18, 19",
+      "strands": [
+       "C"
+      ],
+      "goal": "(see above)"
+     }
+    ]
+   },
+   {
+    "title": "Unit A: Inside the AI",
+    "lessons": [
+     {
+      "n": "2",
+      "title": "Code your own filter",
+      "experiments": "21, 22",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "Loops over pixels; statistics of a photo"
+     },
+     {
+      "n": "3",
+      "title": "Rules: colour spy",
+      "experiments": "23",
+      "strands": [
+       "L"
+      ],
+      "goal": "Rules break when the light changes"
+     },
+     {
+      "n": "4",
+      "title": "Build your own AI",
+      "experiments": "24",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "k-NN in code (Class 4's blocks, now written by you)"
+     }
+    ]
+   },
+   {
+    "title": "Unit B: Faces as a system (revisits Class 5)",
+    "lessons": [
+     {
+      "n": "5",
+      "title": "Face landmarks and blink detection",
+      "experiments": "36, 37",
+      "strands": [
+       "L"
+      ],
+      "goal": "68 points; eye openness as a number"
+     },
+     {
+      "n": "6",
+      "title": "Recognition strictness lab",
+      "experiments": "42 (41 to set up)",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "The threshold trade-off: false \"Unknown\" vs wrong person"
+     },
+     {
+      "n": "7",
+      "title": "ID verification",
+      "experiments": "52 (51 to make cards)",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "Combining OCR with face matching"
+     }
+    ]
+   },
+   {
+    "title": "Unit C: Guesses about people (handle with care)",
+    "lessons": [
+     {
+      "n": "8",
+      "title": "Age guess vs real age",
+      "experiments": "61, 63",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Guesses have errors, so we measure them"
+     },
+     {
+      "n": "9",
+      "title": "When does AI fail?",
+      "experiments": "69",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Conditions and missing training data cause errors"
+     },
+     {
+      "n": "10",
+      "title": "Fairness audit",
+      "experiments": "103",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Average error for each group; is the test big enough?"
+     }
+    ]
+   },
+   {
+    "title": "Unit D: Body, objects, teachable AI",
+    "lessons": [
+     {
+      "n": "11",
+      "title": "Pose skeleton and squat counter",
+      "experiments": "72, 73",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "33 body points; angles and counting"
+     },
+     {
+      "n": "12",
+      "title": "Object detector",
+      "experiments": "82, 86",
+      "strands": [
+       "L"
+      ],
+      "goal": "Pre-trained models know a fixed list of things"
+     },
+     {
+      "n": "13",
+      "title": "Teach the AI",
+      "experiments": "87, 88",
+      "strands": [
+       "L"
+      ],
+      "goal": "Teachable models; compare with Class 6's rule-based RPS"
+     },
+     {
+      "n": "14",
+      "title": "Accuracy scorecard",
+      "experiments": "101",
+      "strands": [
+       "D"
+      ],
+      "goal": "Accuracy %, confusion table"
+     },
+     {
+      "n": "15",
+      "title": "Unfair data experiment",
+      "experiments": "102",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Unbalanced data → the AI favours the big group"
+     }
+    ]
+   },
+   {
+    "title": "Unit E: Voice, text and generative AI",
+    "lessons": [
+     {
+      "n": "16",
+      "title": "Speech and OCR",
+      "experiments": "92, 96",
+      "strands": [
+       "L"
+      ],
+      "goal": "Speech-to-text and text-from-image"
+     },
+     {
+      "n": "17",
+      "title": "Rule chatbot",
+      "experiments": "99",
+      "strands": [
+       "C",
+       "L"
+      ],
+      "goal": "A rule-based bot, and where it hits its limits"
+     },
+     {
+      "n": "18",
+      "title": "Mini language model",
+      "experiments": "106",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "Count next words → predict → generate"
+     },
+     {
+      "n": "19",
+      "title": "Why chatbots make things up",
+      "experiments": "107",
+      "strands": [
+       "L",
+       "R"
+      ],
+      "goal": "Sounding right is not the same as being true; check facts"
+     },
+     {
+      "n": "20",
+      "title": "AI or human?",
+      "experiments": "108",
+      "strands": [
+       "R"
+      ],
+      "goal": "Spotting AI text; using GenAI honestly in schoolwork"
+     }
+    ]
+   },
+   {
+    "title": "Unit F: Should we?",
+    "lessons": [
+     {
+      "n": "21",
+      "title": "Should AI decide? Class vote",
+      "experiments": "104",
+      "strands": [
+       "R"
+      ],
+      "goal": "Fair? Private? Agreed? Can a human check it?"
+     },
+     {
+      "n": "22",
+      "title": "Privacy by design",
+      "experiments": "105",
+      "strands": [
+       "R",
+       "C"
+      ],
+      "goal": "Collect only what you need; delete face data"
+     },
+     {
+      "n": "23",
+      "title": "Capstone planning",
+      "experiments": "100 (as an example)",
+      "strands": [],
+      "goal": "Purpose, users, risks"
+     },
+     {
+      "n": "24",
+      "title": "Capstone build",
+      "experiments": "",
+      "strands": [
+       "C"
+      ],
+      "goal": ""
+     },
+     {
+      "n": "25–27",
+      "title": "Capstone",
+      "experiments": "",
+      "strands": [],
+      "goal": "See the brief below"
+     }
+    ]
+   }
+  ],
+  "extensions": "2–10, 12–13, 15–17, 20 (basics); 25–35, 38–40, 43–50, 53–60, 62, 64–68, 70–71, 74–81, 83–85, 89–91, 93–95, 97–98, 100."
+ },
+ "8": {
+  "bigQuestion": "How does an AI actually learn, how do we prove it works, and how do we keep it safe?",
+  "outcomes": [
+   {
+    "strand": "C",
+    "text": "Write classes with methods and inheritance, recursive functions, and simple algorithms (sorting, binary search), and say how fast they are"
+   },
+   {
+    "strand": "L",
+    "text": "Explain and code a neuron, the perceptron learning rule, gradient descent and a two-layer network trained with backpropagation"
+   },
+   {
+    "strand": "L",
+    "text": "Explain how computers see (convolution, pooling, feature maps) and read text (tokens, word vectors, attention, retrieval)"
+   },
+   {
+    "strand": "D",
+    "text": "Collect a labelled dataset, normalise it, split it into train/validation/test, cross-validate, and spot overfitting"
+   },
+   {
+    "strand": "D",
+    "text": "Build a confusion matrix and calculate precision, recall and F1, and choose a threshold based on which mistake costs more"
+   },
+   {
+    "strand": "R",
+    "text": "Test for prompt injection, measure bias in data, use privacy techniques (randomised response), estimate energy use and write a model card"
+   }
+  ],
+  "units": [
+   {
+    "title": "Unit A: Python power-ups",
+    "lessons": [
+     {
+      "n": "1",
+      "title": "Python check, then classes and objects",
+      "experiments": "1, 2, 3",
+      "strands": [
+       "C"
+      ],
+      "goal": "Classes bundle data and methods; inheritance reuses them"
+     },
+     {
+      "n": "2",
+      "title": "Recursion",
+      "experiments": "4",
+      "strands": [
+       "C"
+      ],
+      "goal": "A base case stops the recursion; small rules build big patterns"
+     },
+     {
+      "n": "3",
+      "title": "Algorithms race",
+      "experiments": "5, 6",
+      "strands": [
+       "C",
+       "D"
+      ],
+      "goal": "Some methods need far fewer steps (n² vs log n)"
+     }
+    ]
+   },
+   {
+    "title": "Unit B: Data science",
+    "lessons": [
+     {
+      "n": "4",
+      "title": "Typical values and spread",
+      "experiments": "7, 8",
+      "strands": [
+       "D"
+      ],
+      "goal": "Mean vs median; standard deviation measures spread"
+     },
+     {
+      "n": "5",
+      "title": "Sensor data is noisy",
+      "experiments": "9, 12",
+      "strands": [
+       "D"
+      ],
+      "goal": "Histograms, z-scores, cleaning outliers"
+     },
+     {
+      "n": "6",
+      "title": "Scaling and links",
+      "experiments": "10, 11",
+      "strands": [
+       "D",
+       "L"
+      ],
+      "goal": "Normalise features; correlation is not causation"
+     }
+    ]
+   },
+   {
+    "title": "Unit C: Build a neuron",
+    "lessons": [
+     {
+      "n": "7",
+      "title": "One neuron",
+      "experiments": "13",
+      "strands": [
+       "L"
+      ],
+      "goal": "Weights, bias, threshold"
+     },
+     {
+      "n": "8",
+      "title": "The perceptron learns",
+      "experiments": "14",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "Learning = nudging weights after mistakes"
+     },
+     {
+      "n": "9",
+      "title": "Gradient descent",
+      "experiments": "15, 16",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Loss, gradient, learning rate"
+     },
+     {
+      "n": "10",
+      "title": "Layers and backpropagation",
+      "experiments": "17, 18",
+      "strands": [
+       "L"
+      ],
+      "goal": "One line can't solve XOR; hidden layers can"
+     }
+    ]
+   },
+   {
+    "title": "Unit D: Train your own model",
+    "lessons": [
+     {
+      "n": "11",
+      "title": "Collect a dataset (with consent)",
+      "experiments": "19",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Labels, balance, variety; features, not photos"
+     },
+     {
+      "n": "12",
+      "title": "Perceptron and neural net on hands",
+      "experiments": "20, 21",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "Train/test split; softmax probabilities"
+     },
+     {
+      "n": "13",
+      "title": "Feature engineering",
+      "experiments": "23",
+      "strands": [
+       "L",
+       "D"
+      ],
+      "goal": "Good features need less data (22, 24 extension)"
+     }
+    ]
+   },
+   {
+    "title": "Unit E: Measure like a pro",
+    "lessons": [
+     {
+      "n": "14",
+      "title": "Confusion matrix",
+      "experiments": "25",
+      "strands": [
+       "D"
+      ],
+      "goal": "Which classes get mixed up"
+     },
+     {
+      "n": "15",
+      "title": "Precision, recall, thresholds",
+      "experiments": "26, 27",
+      "strands": [
+       "D",
+       "R"
+      ],
+      "goal": "Choose the threshold based on which mistake costs more"
+     },
+     {
+      "n": "16",
+      "title": "Validation, cross-validation, overfitting",
+      "experiments": "28, 29, 30",
+      "strands": [
+       "D"
+      ],
+      "goal": "Tune on validation, test once; memorising isn't learning"
+     }
+    ]
+   },
+   {
+    "title": "Unit F: Inside computer vision",
+    "lessons": [
+     {
+      "n": "17",
+      "title": "Convolution and kernels",
+      "experiments": "31, 32",
+      "strands": [
+       "L",
+       "C"
+      ],
+      "goal": "A 3×3 kernel finds edges; CNNs learn their kernels"
+     },
+     {
+      "n": "18",
+      "title": "Pooling and feature maps",
+      "experiments": "33, 36",
+      "strands": [
+       "L"
+      ],
+      "goal": "What the first layers of a CNN do (34, 35 extension)"
+     }
+    ]
+   },
+   {
+    "title": "Unit G: Language AI inside",
+    "lessons": [
+     {
+      "n": "19",
+      "title": "Tokens and word vectors",
+      "experiments": "37, 38",
+      "strands": [
+       "L"
+      ],
+      "goal": "Models read tokens; meaning as numbers"
+     },
+     {
+      "n": "20",
+      "title": "Search and RAG",
+      "experiments": "39, 42",
+      "strands": [
+       "L",
+       "R"
+      ],
+      "goal": "Retrieve, then answer; \"I don't know\" beats guessing"
+     },
+     {
+      "n": "21",
+      "title": "Classifying and generating text",
+      "experiments": "40, 41",
+      "strands": [
+       "L"
+      ],
+      "goal": "Naive Bayes; temperature (43 extension)"
+     }
+    ]
+   },
+   {
+    "title": "Unit H: AI safety & society",
+    "lessons": [
+     {
+      "n": "22",
+      "title": "Prompt injection",
+      "experiments": "44",
+      "strands": [
+       "R"
+      ],
+      "goal": "Filters are not enough; limit what an AI can do"
+     },
+     {
+      "n": "23",
+      "title": "Bias and privacy",
+      "experiments": "45, 47",
+      "strands": [
+       "R",
+       "D"
+      ],
+      "goal": "Biased data gives biased models; noise protects people"
+     },
+     {
+      "n": "24",
+      "title": "Model cards and energy",
+      "experiments": "49, 48",
+      "strands": [
+       "R"
+      ],
+      "goal": "Document models honestly; AI has a real cost (46 extension)"
+     },
+     {
+      "n": "25–27",
+      "title": "Capstone",
+      "experiments": "50, then 51 / 52 / 53, then 54",
+      "strands": [],
+      "goal": "Plan, build, audit and present an AI app you trained yourself"
+     }
+    ]
+   }
+  ],
+  "extensions": "22, 24, 34, 35, 43, 46, and the capstone projects you don't choose (51, 52, 53)."
+ }
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getViewer } from "@/lib/auth";
-import { site } from "@/lib/config";
+import { OPENING_SOON, preview, site } from "@/lib/config";
 import { buttonClass } from "@/components/ui";
 import { MobileMenu } from "@/components/mobile-menu";
 import { Logo } from "@/components/logo";
@@ -22,19 +22,24 @@ export async function SiteHeader() {
         { href: "/account", label: "Account" },
       ]
     : [
+        { href: "/#ai", label: "AI classes" },
+        { href: "/#robotics", label: "Robotics" },
+        { href: "/#parents", label: "For parents" },
         { href: "/courses", label: "Courses" },
+        { href: "/about", label: "About" },
+        { href: "/contact", label: "Contact" },
       ];
 
   return (
-    <header className="glass sticky top-0 z-50 border-b border-line/70">
+    <header className="sticky top-0 z-50 bg-sun">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 font-display text-lg font-bold" aria-label={`${site.name} home`}>
           <Logo /> <span className="hidden sm:inline">{site.name}</span>
         </Link>
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="rounded-xl px-3 py-2 text-sm font-medium text-ink-2 transition hover:bg-sunk hover:text-ink">
+              <Link href={l.href} className="rounded-xl px-3 py-2 font-semibold transition hover:bg-ink hover:text-white">
                 {l.label}
               </Link>
             </li>
@@ -42,13 +47,15 @@ export async function SiteHeader() {
         </ul>
         <div className="ml-auto flex items-center gap-2">
           {viewer ? (
-            <form action={signOut} className="hidden md:block">
-              <button className={buttonClass("ghost", "sm")}>Sign out</button>
+            <form action={signOut} className="hidden lg:block">
+              <button className={buttonClass("ghost", "sm", "text-ink")}>Sign out</button>
             </form>
+          ) : preview ? (
+            <Link href={OPENING_SOON.href} className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-bold text-white transition hover:bg-brand">{OPENING_SOON.label}</Link>
           ) : (
             <>
-              <Link href="/login" className={buttonClass("ghost", "sm", "hidden md:inline-flex")}>Sign in</Link>
-              <Link href="/register" className={buttonClass("primary", "sm")}>Enrol now</Link>
+              <Link href="/login" className={buttonClass("ghost", "sm", "hidden text-ink lg:inline-flex")}>Sign in</Link>
+              <Link href="/register" className="inline-flex h-11 items-center rounded-full bg-ink px-5 font-bold text-white transition hover:bg-brand">Register</Link>
             </>
           )}
           <MobileMenu links={links} signedIn={Boolean(viewer)} />

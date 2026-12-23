@@ -52,6 +52,14 @@ const proProgress = (filesKey: string) => (d: Record<string, string>) => {
 };
 
 export const LABS: Record<Grade, LabConfig> = {
+  3: {
+    delivery: "browser", entry: "index.html", prefixes: ["bw3."], localOnly: [], isolated: false, total: 33,
+    csp: CDN_INLINE_CSP(),
+    progress: (d) => {
+      const s = parse(d["bw3.asi.v2"]) ?? {};
+      return Object.keys(s.done ?? {}).filter((k) => /^m\d+$/.test(k) || k === "free").map((k) => k === "free" ? "33" : k.slice(1));
+    },
+  },
   4: {
     delivery: "browser", entry: "index.html", prefixes: ["aivs2_", "aivs3_"], localOnly: [], isolated: false, total: 50,
     csp: CDN_INLINE_CSP(),

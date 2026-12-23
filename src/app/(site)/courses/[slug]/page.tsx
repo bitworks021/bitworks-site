@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CalendarDays, Check, CheckCircle2, Clock, Monitor, Pencil, Users } from "lucide-react";
-import { getViewer, canAccessGrade, type Viewer } from "@/lib/auth";
-import { getCatalogCourse, getMyCourseIds, type CatalogCourse } from "@/lib/catalog";
+import { ArrowRight, CalendarDays, Check, CheckCircle2, Clock, LayoutTemplate, MapPin, Monitor, Pencil, Users } from "lucide-react";
+import { getViewer } from "@/lib/auth";
+import { getCatalogCourse } from "@/lib/catalog";
+import { nextStep } from "@/lib/course-step";
+import { getCourseDesign } from "@/lib/pages";
 import { getCurriculum } from "@/lib/courses";
-import { formatINR, STRANDS } from "@/lib/config";
+import { courseDates, deliveryText, formatINR, preview, site, siteUrl, STRANDS } from "@/lib/config";
 import { academicYear } from "@/lib/academic-year";
+import { JsonLd } from "@/components/json-ld";
+import { PageView } from "@/components/page-view";
 import { SyllabusUnits } from "@/components/syllabus";
 import { Alert, buttonClass, LinkButton } from "@/components/ui";
 
@@ -20,60 +24,53 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const course = await getCatalogCourse(slug);
-  return course ? { title: course.title, description: course.subtitle || course.summary.slice(0, 160) } : { title: "Course" };
+  return course ? { title: course.title, description: (course.summary || course.subtitle).slice(0, 200) } : { title: "Course" };
 }
 
-/** What the visitor can do next: register, sign in, pay, open the lab, or nothing (already enrolled). */
-async function nextStep(c: CatalogCourse, v: Viewer | null): Promise<{ primary?: { href: string; label: string }; secondary?: { href: string; label: string }; note?: string; enrolled?: boolean }> {
-  const cta = c.cta_label || null;
-  if (c.grade) {
-    const g = c.grade;
-    if (!v) return { primary: { href: `/register?class=${g}`, label: cta ?? `Register for Class ${g}` }, secondary: { href: `/login?next=/checkout/${g}`, label: "Already registered? Sign in" } };
-    if (v.role === "student") {
-      if (!v.student) return { note: "This account has no student profile. Please contact support." };
-      // A student may take several classes, not only the one they registered with.
-      if (canAccessGrade(v, g).ok) return { enrolled: true, primary: { href: `/learn/${g}`, label: "Open this class" } };
-      return { primary: { href: `/checkout/${g}`, label: cta ?? (v.student.grade === g ? "Enrol & pay" : `Add Class ${g} & pay`) } };
-    }
-    // Admins open every class without paying; teachers open the classes assigned to them.
-    if (canAccessGrade(v, g).ok) {
-      return { note: v.role === "admin" ? "Admin access: you can open this class without paying." : "You teach this class.", primary: { href: `/learn/${g}`, label: "Open this class" } };
-    }
-    return { note: "Students enrol from their own account." };
-  }
-  const checkout = `/courses/${c.slug}/checkout`;
-  if (!v) return { primary: { href: `/register?next=${encodeURIComponent(checkout)}`, label: cta ?? "Register & enrol" }, secondary: { href: `/login?next=${encodeURIComponent(checkout)}`, label: "Already registered? Sign in" } };
-  if (v.role === "admin") return { note: "Admin access: you have access to every course without paying." };
-  if (v.role !== "student" || !v.student) return { note: "Students enrol from their own account." };
-  if ((await getMyCourseIds(v.id)).has(c.id)) return { enrolled: true };
-  return { primary: { href: checkout, label: cta ?? (c.price_paise ? "Enrol & pay" : "Enrol for free") } };
-}
-
-export default async function CoursePage({ params }: PageProps<"/courses/[slug]">) {
+export default async function CoursePage({ params, searchParams }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
   const { viewer, isAdmin, course: c } = await load(slug);
+  const { welcome } = await searchParams;
   if (!c) notFound();
-  const [step, cur] = await Promise.all([nextStep(c, viewer), c.grade ? getCurriculum(c.grade) : null]);
+  const [step, cur, design] = await Promise.all([nextStep(c, viewer), c.grade ? getCurriculum(c.grade) : null, getCourseDesign(c.id)]);
   const lessons = cur?.units.reduce((a, u) => a + u.lessons.length, 0) ?? 0;
   const facts = [
     c.audience && { icon: Users, text: c.audience },
+    courseDates(c) && { icon: CalendarDays, text: courseDates(c) },
     c.duration && { icon: Clock, text: c.duration },
+    deliveryText(c) && { icon: MapPin, text: deliveryText(c) },
     c.format && { icon: Monitor, text: c.format },
     c.grade && { icon: CalendarDays, text: `Academic year ${academicYear().label}` },
   ].filter(Boolean) as { icon: typeof Users; text: string }[];
   const highlights = c.grade && lessons ? [`${lessons} guided lessons + capstone project`, ...c.highlights] : c.highlights;
 
-  return (
+  const adminBar = (
     <>
+      <JsonLd data={{
+        "@type": "Course", name: c.title, description: c.summary || c.subtitle || c.title, url: `${siteUrl}/courses/${c.slug}`, inLanguage: "en-IN",
+        provider: { "@type": "EducationalOrganization", "@id": `${siteUrl}/#school`, name: site.name, url: `${siteUrl}/` },
+      }} />
+      {welcome && viewer?.role === "student" && (
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6"><Alert tone="ok" title="You are registered">{step.enrolled ? "Your course is open." : "Your account is ready. You can pay for this course now or later; it opens once payment is done."}</Alert></div>
+      )}
       {isAdmin && (
         <div className="border-b border-line bg-sunk">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5 text-sm sm:px-6">
             {!c.is_published && <span className="rounded-full bg-warn/15 px-2.5 py-0.5 font-semibold text-warn">Draft · only admins can see this page</span>}
-            {/^[0-9a-f-]{36}$/.test(c.id) && <Link href={`/admin/courses/${c.id}`} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><Pencil className="size-4" /> Edit this page</Link>}
+            {/^[0-9a-f-]{36}$/.test(c.id) && <Link href={`/admin/courses/${c.id}`} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><Pencil className="size-4" /> Course details</Link>}
+            {/^[0-9a-f-]{36}$/.test(c.id) && <Link href={`/admin/pages/new?course=${c.id}`} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"><LayoutTemplate className="size-4" /> Design this page</Link>}
           </div>
         </div>
       )}
 
+    </>
+  );
+  // An admin designed this page in the page builder: show that instead of the standard layout.
+  if (design) return <>{adminBar}<PageView data={design} course={c} step={step} /></>;
+
+  return (
+    <>
+      {adminBar}
       {/* ------------------------------------------------------------ hero + price */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 opacity-60" style={{ background: `radial-gradient(60% 80% at 10% 0%, color-mix(in oklab, ${c.color} 30%, transparent), transparent)` }} aria-hidden />
@@ -93,8 +90,8 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
           <aside className="card h-fit p-6 lg:sticky lg:top-24" aria-label="Price and enrolment">
             <div className="-mx-6 -mt-6 mb-6 h-1.5 rounded-t-[18px]" style={{ background: c.color }} aria-hidden />
-            <p className="font-display text-4xl font-extrabold">{c.price_paise ? formatINR(c.price_paise) : "Free"}</p>
-            {c.price_note && c.price_paise > 0 && <p className="text-sm text-ink-3">{c.price_note}</p>}
+            <p className={preview ? "font-display text-2xl font-bold" : "font-display text-4xl font-extrabold"}>{preview ? "Price announced soon" : c.price_paise ? formatINR(c.price_paise) : "Free"}</p>
+            {!preview && c.price_note && c.price_paise > 0 && <p className="text-sm text-ink-3">{c.price_note}</p>}
             {highlights.length > 0 && (
               <ul className="my-5 space-y-2 text-sm">
                 {highlights.map((h) => <li key={h} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" /> {h}</li>)}
@@ -109,7 +106,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
             {step.note && <Alert tone="info">{step.note}</Alert>}
             {step.primary && <LinkButton href={step.primary.href} className="w-full">{step.primary.label} <ArrowRight className="size-4" /></LinkButton>}
             {step.secondary && <Link href={step.secondary.href} className={buttonClass("ghost", "sm", "mt-2 w-full")}>{step.secondary.label}</Link>}
-            {c.price_paise > 0 && !step.enrolled && <p className="mt-4 text-center text-xs text-ink-3">Secure payment by Razorpay · UPI, cards, net banking</p>}
+            {!preview && c.price_paise > 0 && !step.enrolled && <p className="mt-4 text-center text-xs text-ink-3">Secure payment by Razorpay · UPI, cards, net banking</p>}
           </aside>
         </div>
       </section>
@@ -172,14 +169,14 @@ export default async function CoursePage({ params }: PageProps<"/courses/[slug]"
 
         {/* ------------------------------------------------------------ closing call to action */}
         {step.primary && !step.enrolled && (
-          <section className="relative overflow-hidden rounded-[28px] p-8 text-white sm:p-12" style={{ background: `linear-gradient(120deg, ${c.color}, #5b4bff)` }}>
+          <section className="relative overflow-hidden rounded-[28px] p-8 text-white sm:p-12" style={{ background: `linear-gradient(120deg, ${c.color}, #1740e0)` }}>
             <div className="dotgrid absolute inset-0 opacity-20" aria-hidden />
             <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
               <div>
                 <h2 className="text-3xl font-bold">Ready to join {c.title}?</h2>
-                <p className="mt-2 text-white/85">{c.price_paise ? `${formatINR(c.price_paise)}${c.price_note ? ` ${c.price_note}` : ""}` : "Free to join"} · Register in a few minutes.</p>
+                <p className="mt-2 text-white/85">{preview ? "Write to us to hear when it opens." : <>{c.price_paise ? `${formatINR(c.price_paise)}${c.price_note ? ` ${c.price_note}` : ""}` : "Free to join"} · Register in a few minutes.</>}</p>
               </div>
-              <Link href={step.primary.href} className="inline-flex h-13 shrink-0 items-center gap-2 rounded-2xl bg-white px-7 font-semibold text-[#14132b] transition hover:scale-[1.03]">
+              <Link href={step.primary.href} className="inline-flex h-13 shrink-0 items-center gap-2 rounded-2xl bg-white px-7 font-semibold text-ink transition hover:scale-[1.03]">
                 {step.primary.label} <ArrowRight className="size-4" />
               </Link>
             </div>

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PROTECTED = ["/dashboard", "/learn", "/checkout", "/account", "/receipts", "/admin", "/teacher", "/run"];
+const PROTECTED = ["/dashboard", "/learn", "/checkout", "/account", "/receipts", "/admin", "/teacher", "/run", "/preview"];
 
 /** Refreshes the Supabase session cookie on every request and guards private areas. */
 export async function proxy(request: NextRequest) {

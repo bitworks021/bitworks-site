@@ -1,7 +1,8 @@
 "use client";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Loader2, Save, Trash2 } from "lucide-react";
+import { DELIVERY } from "@/lib/config";
 import type { FormState } from "@/app/(auth)/actions";
 import { Alert, Button, Card, Field } from "@/components/ui";
 import { deleteCatalogCourse, saveCatalogCourse } from "./actions";
@@ -11,9 +12,10 @@ export type EditorCourse = {
   audience: string; duration: string; format: string; price: number; price_note: string; grade: string;
   highlights: string; outcomes: string; requirements: string; modules: string; faqs: string;
   cta_label: string; sort_order: number; is_published: boolean;
+  start_date: string; end_date: string; delivery_modes: string[];
 };
 
-const COLORS = ["#5b4bff", "#f59e0b", "#ef476f", "#06b6d4", "#8b5cf6", "#16a34a", "#ff6b4a", "#0ea5e9"];
+const COLORS = ["#1740e0", "#f59e0b", "#ef476f", "#06b6d4", "#8b5cf6", "#16a34a", "#ff6b4a", "#0ea5e9"];
 
 export function CourseEditor({ course, takenGrades, enrolments }: { course: EditorCourse; takenGrades: number[]; enrolments: number }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveCatalogCourse, null);
@@ -36,7 +38,8 @@ export function CourseEditor({ course, takenGrades, enrolments }: { course: Edit
 
   return (
     <div className="space-y-6">
-      <form action={action} className="space-y-6" noValidate>
+      {/* onSubmit, not action: React empties an `action` form when it is done, which would lose the text after an error. */}
+      <form onSubmit={(ev) => { ev.preventDefault(); const data = new FormData(ev.currentTarget); startTransition(() => action(data)); }} className="space-y-6" noValidate>
         {course.id && <input type="hidden" name="id" value={course.id} />}
         {state?.message && <Alert tone={state.ok ? "ok" : "bad"}>{state.message}</Alert>}
 
@@ -49,6 +52,20 @@ export function CourseEditor({ course, takenGrades, enrolments }: { course: Edit
             {text("subtitle", "Tagline", { placeholder: "Build three AI apps in two weeks", max: 200 })}
             {text("audience", "Who it is for", { placeholder: "Ages 9–12 · Classes 4–7", max: 80 })}
             {area("summary", "Description", "A few sentences about the course. Shown under the title.", 4)}
+            <Field label="First day" name="start_date" error={e("start_date")} hint="Leave empty if students can start any time.">
+              <input id="start_date" name="start_date" type="date" defaultValue={course.start_date} className="input" />
+            </Field>
+            <Field label="Last day" name="end_date" error={e("end_date")}>
+              <input id="end_date" name="end_date" type="date" defaultValue={course.end_date} className="input" aria-invalid={Boolean(e("end_date"))} />
+            </Field>
+            <fieldset className="sm:col-span-2">
+              <legend className="mb-1.5 text-sm font-semibold">How it is taught <span className="font-normal text-ink-3">(optional)</span></legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {Object.entries(DELIVERY).map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-2"><input type="checkbox" name="delivery_modes" value={value} defaultChecked={course.delivery_modes.includes(value)} className="size-5 accent-[var(--brand)]" /> {label}</label>
+                ))}
+              </div>
+            </fieldset>
             {text("duration", "Duration", { placeholder: "2 weeks · 10 sessions", max: 80 })}
             {text("format", "Format", { placeholder: "Live online classes + browser lab", max: 120 })}
             <Field label="Icon (an emoji)" name="emoji" error={e("emoji")}>
@@ -74,10 +91,10 @@ export function CourseEditor({ course, takenGrades, enrolments }: { course: Edit
             </Field>
             {text("price_note", "Price note", { placeholder: "per student · one-time", max: 120 })}
             <Field label="Linked class lab" name="grade" error={e("grade")}
-              hint={grade ? `Students buy it through the Class ${grade} checkout and get the Class ${grade} lab. Any registered student can add it.` : "None: any registered student can enrol and pay on the course page."}>
+              hint={grade ? `Students buy it through the Class ${grade} checkout and get the Class ${grade} lab. Any registered student can add it.` : "None: the lessons you add on this course open for a student after payment."}>
               <select id="grade" name="grade" value={grade} onChange={(ev) => setGrade(ev.target.value)} className="input">
                 <option value="">None (a separate course)</option>
-                {[4, 5, 6, 7, 8].map((g) => (
+                {[3, 4, 5, 6, 7, 8].map((g) => (
                   <option key={g} value={g} disabled={takenGrades.includes(g)}>Class {g} lab{takenGrades.includes(g) ? " (has a page)" : ""}</option>
                 ))}
               </select>
@@ -87,8 +104,8 @@ export function CourseEditor({ course, takenGrades, enrolments }: { course: Edit
         </Card>
 
         <Card className="p-6">
-          <h2 className="font-bold">Page content</h2>
-          <p className="mt-1 text-sm text-ink-2">Empty sections are hidden on the page.</p>
+          <h2 className="font-bold">Course content</h2>
+          <p className="mt-1 text-sm text-ink-2">Used by the standard page and by the page builder&apos;s “Course details” blocks. Empty sections are hidden.</p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {area("highlights", "What's included", "One per line. Shown with ticks next to the price.", 4, "10 live sessions\nCertificate of completion")}
             {area("requirements", "What students need", "One per line.", 4, "Laptop with a webcam\nChrome or Edge")}

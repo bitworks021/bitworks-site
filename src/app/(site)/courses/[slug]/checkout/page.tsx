@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { getCatalogCourse, getMyCourseIds } from "@/lib/catalog";
 import { Alert } from "@/components/ui";
 import { CheckoutClient } from "@/components/checkout-client";
@@ -16,14 +17,15 @@ export default async function CourseCheckoutPage({ params }: PageProps<"/courses
   if (v.role !== "student" || !v.student) {
     return <div className="mx-auto max-w-xl px-4 py-16"><Alert tone="warn" title="Student account needed">Courses are bought from the student&apos;s own account. Sign in with the student account, or register the student first.</Alert></div>;
   }
-  if ((await getMyCourseIds(v.id)).has(c.id)) redirect(`/courses/${c.slug}?enrolled=1`);
+  if ((await getMyCourseIds(v.id)).has(c.id)) redirect(`/learn/course/${c.slug}`);
   const s = v.student;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold">Enrol in {c.title}</h1>
-      <p className="mt-2 text-ink-2">{c.price_paise ? "Secure payment by Razorpay · UPI, cards, net banking and wallets." : "This course is free. Confirm to enrol."}</p>
+      <p className="mt-2 text-ink-2">{c.price_paise ? "The course opens as soon as your payment is done. UPI, cards, net banking and wallets, by Razorpay." : "This course is free. Confirm to enrol."}</p>
       <CheckoutClient
+        paymentsOpen={env.paymentsOpen()}
         color={c.color}
         listPrice={c.price_paise}
         lineLabel={c.title}

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { getCatalog } from "@/lib/catalog";
+import { OPENING_SOON, preview } from "@/lib/config";
 import { CourseCard } from "@/components/course-card";
 import { Reveal } from "@/components/reveal";
 
 export const metadata: Metadata = {
-  title: "Courses",
-  description: "Hands-on AI courses for school students. See what each course covers, its price, and enrol online.",
+  title: "AI and robotics courses for school children",
+  description: "Hands-on AI and robotics courses for children in Classes 3 to 8. See what each course covers, who it is for and how it is taught.",
 };
 
 export default async function CoursesPage() {
@@ -14,9 +15,9 @@ export default async function CoursesPage() {
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <Reveal>
         <p className="text-sm font-semibold uppercase tracking-wider text-brand">Courses</p>
-        <h1 className="mt-2 max-w-3xl text-4xl font-bold sm:text-5xl">Find the right AI course</h1>
+        <h1 className="mt-2 max-w-3xl text-4xl font-bold sm:text-5xl">Find the right AI or robotics course</h1>
         <p className="mt-4 max-w-2xl text-ink-2">
-          Open a course to see what students learn, how it runs and what it costs. Registration and payment take a few minutes.
+          {preview ? `Open a course to see what students learn and how it runs. ${OPENING_SOON.label}.` : "Open a course to see what students learn, how it runs and what it costs. Registration is free; a course opens once you pay for it."}
         </p>
       </Reveal>
       {courses.length ? (
@@ -26,7 +27,7 @@ export default async function CoursesPage() {
       ) : (
         <p className="mt-12 rounded-2xl bg-sunk p-8 text-center text-ink-2">New courses are coming soon. Please check back later.</p>
       )}
-      <p className="mt-10 text-center text-xs text-ink-3">Prices include applicable taxes. Payments by Razorpay: UPI, cards, net banking and wallets.</p>
+      {!preview && <p className="mt-10 text-center text-xs text-ink-3">Prices include applicable taxes. Payments by Razorpay: UPI, cards, net banking and wallets.</p>}
     </div>
   );
 }

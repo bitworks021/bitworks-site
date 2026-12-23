@@ -5,6 +5,7 @@ import { quoteCourse } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createRazorpayOrder } from "@/lib/razorpay";
 import { env } from "@/lib/env";
+import { PAY_LATER } from "@/lib/config";
 
 const Body = z.object({ courseId: z.string().uuid(), coupon: z.string().max(30).optional().nullable() });
 
@@ -25,6 +26,7 @@ export async function POST(request: NextRequest) {
   const q = await quoteCourse(courseId, parsed.data.coupon);   // price always comes from the database
   if (!q) return NextResponse.json({ error: "This course is not available right now." }, { status: 404 });
   if (q.couponError) return NextResponse.json({ error: q.couponError }, { status: 400 });
+  if (q.amount > 0 && !env.paymentsOpen()) return NextResponse.json({ error: PAY_LATER }, { status: 503 });
 
   const { data: order, error } = await admin.from("course_orders").insert({
     user_id: viewer.id, course_id: courseId, list_price_paise: q.listPrice,

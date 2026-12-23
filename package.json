@@ -15,6 +15,7 @@
     "test:register": "node scripts/test-register.mjs http://localhost:3005"
   },
   "dependencies": {
+    "@puckeditor/core": "^0.24.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
     "clsx": "^2.1.1",
@@ -25,6 +26,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "xss": "^1.0.17",
     "zod": "^4.6.7"
   },
   "devDependencies": {

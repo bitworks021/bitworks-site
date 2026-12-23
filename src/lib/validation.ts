@@ -45,7 +45,7 @@ export const stepSchemas = {
       return age >= 6 && age <= 16;
     }, "The student should be between 6 and 16 years old"),
     gender: z.enum(["female", "male", "other", "prefer_not"]).optional().or(z.literal("")),
-    grade: z.coerce.number().int().refine((g) => [4, 5, 6, 7, 8].includes(g), "Choose a class"),
+    grade: z.coerce.number().int().refine((g) => [3, 4, 5, 6, 7, 8].includes(g), "Choose a class"),
   }),
   school: z.object({
     // Required: teachers see the students of their own school (matched by this name).

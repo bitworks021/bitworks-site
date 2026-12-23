@@ -1,10 +1,10 @@
 -- =====================================================================
 -- Course catalog: courses that admins create and whose public page
 -- (/courses/<slug>) they customise, plus orders and enrolments for
--- courses that are NOT one of the Class 4-8 labs.
+-- courses that are NOT one of the Class 3-8 labs.
 --
 --  * catalog_courses   one row per course page. A row may be linked to a
---                      class lab (grade 4-8); such courses keep using the
+--                      class lab (grade 3-8); such courses keep using the
 --                      existing courses / orders / enrolments tables and
 --                      checkout, so labs and access work exactly as before.
 --  * course_orders     payments for courses without a class lab.
@@ -29,7 +29,7 @@ create table if not exists public.catalog_courses (
   format        text not null default '' check (length(format) <= 120),   -- e.g. "Online lab in the browser"
   price_paise   integer not null default 0 check (price_paise between 0 and 10000000),
   price_note    text not null default '' check (length(price_note) <= 120), -- e.g. "per student, one-time"
-  grade         smallint check (grade between 4 and 8),                     -- linked class lab (optional)
+  grade         smallint check (grade between 3 and 8),                     -- linked class lab (optional)
   highlights    text[] not null default '{}',
   outcomes      text[] not null default '{}',
   requirements  text[] not null default '{}',
@@ -120,7 +120,7 @@ end $$;
 revoke all on function public.fulfil_course_order(uuid, text, text) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------- pages for the existing classes
--- Every Class 4-8 lab gets a page the admin can customise. Prices for these stay in
+-- Every Class 3-8 lab gets a page the admin can customise. Prices for these stay in
 -- public.courses (the admin editor keeps both in step).
 insert into public.catalog_courses
   (slug, title, subtitle, summary, emoji, color, audience, duration, format, price_paise, price_note, grade, highlights, requirements, is_published, sort_order)
@@ -135,6 +135,7 @@ select
   c.is_active, c.grade
 from public.courses c
 join (values
+  (3, '🤖', '#f97316', 'Ages 7–9', array['Speech, text & chatbots', 'AI pipelines', 'Build with blocks']),
   (4, '🧩', '#f59e0b', 'Ages 8–10', array['Rules vs learning', 'Teach with photos', 'Why AI fails']),
   (5, '🐍', '#ef476f', 'Ages 9–11', array['Python foundations', 'Face recognition', 'Train vs test']),
   (6, '✋', '#06b6d4', 'Ages 10–12', array['Event-driven code', 'Gesture games', 'Code your own model']),

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Starter IDE · Class 3</title>
+<meta name="description" content="Build real AI pipelines by connecting blocks: speech, text, emoji, chatbots, translation and more.">
+<meta name="theme-color" content="#EEF3FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🤖%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-view="build">
+<a class="skip" href="#cv">Skip to the build area</a>
+
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">🤖</span><span class="bname">AI Starter <b>IDE</b></span></div>
+  <nav class="views" role="tablist" aria-label="Parts of the lab">
+    <button class="vtab" role="tab" id="t-build" data-view="build" aria-selected="true" aria-controls="layout"><span aria-hidden="true">🧩</span><span class="vl">Build</span></button>
+    <button class="vtab" role="tab" id="t-learn" data-view="learn" aria-selected="false" aria-controls="v-learn" tabindex="-1"><span aria-hidden="true">📖</span><span class="vl">Learn</span></button>
+    <button class="vtab" role="tab" id="t-quiz" data-view="quiz" aria-selected="false" aria-controls="v-quiz" tabindex="-1"><span aria-hidden="true">❓</span><span class="vl">Quiz</span></button>
+    <button class="vtab" role="tab" id="t-badges" data-view="badges" aria-selected="false" aria-controls="v-badges" tabindex="-1"><span aria-hidden="true">🏅</span><span class="vl">Badges</span></button>
+  </nav>
+  <button class="mission-btn build-only" id="missionBtn" aria-haspopup="dialog" title="Choose a mission">
+    <span id="mEmoji">🎤</span><span class="mname" id="mName">Mission</span><span class="caret" aria-hidden="true">▾</span>
+  </button>
+  <div class="prog" id="prog" title="Missions completed"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring" id="ring"/></svg><span id="progTxt">0/0</span></div>
+  <div class="grow"></div>
+  <div class="runbar build-only">
+    <button class="btn run" id="run" title="Run (Ctrl+Enter)"><span aria-hidden="true">▶</span> Run</button>
+    <button class="btn" id="step" title="Run one block at a time (F10)"><span aria-hidden="true">⏭</span> <span id="stepTxt">Step</span></button>
+    <button class="btn icon" id="stop" title="Stop" aria-label="Stop">⏹</button>
+  </div>
+  <div class="tools">
+    <button class="btn icon build-only" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button class="btn icon build-only" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+    <div class="menu-wrap">
+      <button class="btn icon" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="More">⋯</button>
+      <div class="menu" id="moreMenu" role="menu" hidden>
+        <button role="menuitem" data-act="undo" class="only-m">↶ Undo</button>
+        <button role="menuitem" data-act="redo" class="only-m">↷ Redo</button>
+        <button role="menuitem" data-act="cloud">💻 About the AI blocks</button>
+        <hr>
+        <button role="menuitem" data-act="cmd">🔎 Find a block or action <kbd>Ctrl K</kbd></button>
+        <button role="menuitem" data-act="tidy">🧭 Tidy up blocks</button>
+        <button role="menuitem" data-act="fit">🔍 Fit everything in view</button>
+        <hr>
+        <button role="menuitem" data-act="export">⬇ Export project (.json)</button>
+        <button role="menuitem" data-act="import">📂 Import project</button>
+        <button role="menuitem" data-act="png">🖼️ Save picture of board (.svg)</button>
+        <hr>
+        <button role="menuitem" data-act="glossary">📚 Tech words</button>
+        <button role="menuitem" data-act="keys">⌨️ Keyboard shortcuts</button>
+        <button role="menuitem" data-act="theme">🌓 Light / dark</button>
+        <hr>
+        <button role="menuitem" data-act="clear" class="danger">🗑 Clear this board</button>
+        <button role="menuitem" data-act="reset" class="danger">♻️ Reset all progress</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+
+<div class="layout" id="layout" role="tabpanel" aria-labelledby="t-build">
+  <aside class="palette" id="palette" aria-label="Blocks">
+    <div class="pal-head">
+      <h2>Blocks</h2>
+      <button class="btn icon only-m" id="palClose" aria-label="Close blocks">✕</button>
+    </div>
+    <input id="q" type="search" placeholder="Search blocks…" aria-label="Search blocks" autocomplete="off">
+    <div id="pal" class="pal"></div>
+    <p class="pal-tip">Tap a block to add it. If a block is selected, the new one snaps on after it.</p>
+  </aside>
+
+  <section class="center">
+    <div class="brief">
+      <div class="robo" aria-hidden="true">🤖</div>
+      <p id="bub" role="status" aria-live="polite"></p>
+      <div class="brief-act">
+        <button class="btn only-m" id="palOpen">🧩 Blocks</button>
+        <button class="btn" id="check">✅ Check</button>
+        <button class="btn" id="starter">🪄 Build for me</button>
+      </div>
+    </div>
+
+    <div id="cv" class="canvas" tabindex="0" aria-label="Build area. Drag blocks here and connect them with arrows.">
+      <div id="world" class="world">
+        <svg id="wires" class="wires" width="6000" height="4000"></svg>
+      </div>
+      <div class="empty" id="empty">
+        <div class="empty-art" aria-hidden="true">🧩 ➜ 🧩 ➜ 🧩</div>
+        <p><b>Your board is empty.</b> Tap blocks on the left to add them, or press <b>🪄 Build for me</b>.</p>
+      </div>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button class="btn icon" id="zoomOut" aria-label="Zoom out">−</button>
+        <button class="btn zl" id="zoomLvl" title="Reset zoom">100%</button>
+        <button class="btn icon" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="btn icon" id="zoomFit" title="Fit everything (Shift+1)" aria-label="Fit everything">⤢</button>
+      </div>
+    </div>
+
+    <div class="drawer" id="drawer">
+      <div class="dtabs" role="tablist">
+        <button role="tab" class="dtab act" data-tab="result" aria-selected="true">📺 Result</button>
+        <button role="tab" class="dtab" data-tab="log" aria-selected="false">🔍 Steps <span class="badge" id="logCount"></span></button>
+        <button role="tab" class="dtab" data-tab="code" aria-selected="false">🐍 Code</button>
+        <div class="grow"></div>
+        <label class="spd" title="Animation speed">🐢<input type="range" id="spd" min="1" max="10" value="8" aria-label="Speed">🐇</label>
+        <button class="btn icon" id="drawerToggle" aria-label="Collapse panel" title="Collapse panel">▾</button>
+      </div>
+      <div class="dpanes">
+        <div class="dpane act" id="pane-result" role="tabpanel"><div id="out" class="out"></div></div>
+        <div class="dpane" id="pane-log" role="tabpanel"><ol id="log" class="log"></ol></div>
+        <div class="dpane" id="pane-code" role="tabpanel">
+          <div class="code-head"><span>This is what your pipeline could look like in Python.</span><button class="btn" id="copyCode">Copy code</button></div>
+          <pre id="code" class="code"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="inspector" id="insp" aria-label="Inspector"></aside>
+</div>
+
+<!-- LEARN: the study guide -->
+<section class="page" id="v-learn" role="tabpanel" aria-labelledby="t-learn" hidden>
+  <div class="learn">
+    <nav class="card lnav-wrap" aria-label="Study guide topics">
+      <h2>📖 Study guide</h2>
+      <p class="hint" id="lcount"></p>
+      <div class="lnav" id="lnav"></div>
+      <button class="btn" id="printGuide">🖨 Print the whole study guide</button>
+    </nav>
+    <article class="card lesson" id="lesson" tabindex="-1" aria-live="polite"></article>
+  </div>
+  <div class="print-guide" id="printArea" aria-hidden="true"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="page" id="v-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+  <div class="card quiz-card">
+    <div class="quiz-head">
+      <h2>❓ AI Starter Quiz</h2>
+      <span class="grow"></span>
+      <span class="qscore" id="qscore" role="status" aria-live="polite"></span>
+      <button class="btn" id="qreset">↺ Start again</button>
+    </div>
+    <p class="hint">Pick one answer for each question. You get a 🏆 badge for 12 or more right. Your best score is kept.</p>
+    <ol class="qz" id="quiz"></ol>
+  </div>
+</section>
+
+<!-- BADGES -->
+<section class="page" id="v-badges" role="tabpanel" aria-labelledby="t-badges" hidden>
+  <div class="card">
+    <div class="quiz-head"><h2>🏅 Badges</h2><span class="grow"></span><span class="qscore" id="xp"></span></div>
+    <p class="hint">Earn them by finishing missions, reading the study guide and taking the quiz.</p>
+    <div class="badges" id="badges"></div>
+  </div>
+  <div class="card">
+    <h2>🎯 My missions</h2>
+    <p class="hint">Every mission you complete is a real AI pipeline. Your teacher can see which ones you have done.</p>
+    <div class="mlist" id="mlist"></div>
+  </div>
+</section>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="dlg" class="dlg"><form method="dialog" class="dlg-x"><button class="btn icon" aria-label="Close">✕</button></form><div id="dlgBody"></div></dialog>
+
+<dialog id="cmd" class="dlg cmd">
+  <input id="cmdQ" type="search" placeholder="Type to add a block or run an action…" aria-label="Command" autocomplete="off">
+  <ul id="cmdList" class="cmd-list" role="listbox"></ul>
+</dialog>
+
+<script src="assets/blocks.js"></script>
+<script src="assets/learn.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

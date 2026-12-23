@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgePercent, Check, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { Alert, Button, Card } from "@/components/ui";
-import { formatINR } from "@/lib/config";
+import { formatINR, PAY_LATER } from "@/lib/config";
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 declare global {
@@ -28,7 +29,7 @@ function loadRazorpay() {
 export function CheckoutClient(p: {
   color: string; listPrice: number; lineLabel: string;
   details: [string, string][]; perks: string[];
-  quoteUrl: string; orderUrl: string; orderBody: Record<string, unknown>; verifyUrl: string; successHref: string;
+  quoteUrl: string; orderUrl: string; orderBody: Record<string, unknown>; verifyUrl: string; successHref: string; paymentsOpen: boolean;
 }) {
   const router = useRouter();
   const [coupon, setCoupon] = useState("");
@@ -38,7 +39,9 @@ export function CheckoutClient(p: {
   const [error, setError] = useState<string | null>(null);
   const amount = Math.max(0, p.listPrice - (applied?.discount ?? 0));
 
-  useEffect(() => { loadRazorpay(); }, []);
+  const closed = !p.paymentsOpen && amount > 0;   // a free course or a 100% coupon needs no payment
+
+  useEffect(() => { if (p.paymentsOpen) loadRazorpay(); }, [p.paymentsOpen]);
 
   async function applyCoupon() {
     if (!coupon.trim()) return;
@@ -69,7 +72,7 @@ export function CheckoutClient(p: {
       description: data.description,
       prefill: data.prefill,
       notes: { student: data.student },
-      theme: { color: "#5b4bff" },
+      theme: { color: "#1740e0" },
       modal: { ondismiss: () => setBusy(null), confirm_close: true },
       handler: async (r: RazorpayResponse) => {
         setBusy("verify");
@@ -121,7 +124,8 @@ export function CheckoutClient(p: {
         <p className="mt-1 text-xs text-ink-3">Inclusive of applicable taxes</p>
 
         {error && <div className="mt-4"><Alert tone="bad">{error}</Alert></div>}
-        <Button size="lg" className="mt-6 w-full" onClick={pay} disabled={busy !== null}>
+        {closed && <div className="mt-4"><Alert>{PAY_LATER} <Link href="/contact" className="font-semibold text-brand underline">Contact us</Link></Alert></div>}
+        <Button size="lg" className="mt-6 w-full" onClick={pay} disabled={busy !== null || closed}>
           {busy === "pay" || busy === "verify" ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}
           {busy === "verify" ? "Confirming payment…" : amount === 0 ? "Activate for free" : `Pay ${formatINR(amount)}`}
         </Button>

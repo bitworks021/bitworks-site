@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { site } from "@/lib/config";
 import { fieldErrors, stepSchemas, STEP_ORDER } from "@/lib/validation";
 
-export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string>; step?: string } | null;
+export type FormState = { ok?: boolean; message?: string; errors?: Record<string, string>; step?: string; next?: string } | null;
 
 const safeNext = (n: unknown) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard");
 
@@ -48,11 +48,12 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   void _c; void _t;
 
 
-  // After confirming the email, go back to the course the parent picked (only our own checkout pages).
+  // After confirming the email, go back to the course the parent picked (only our own course pages).
+  // Registering never depends on paying: the parent pays later, from the course page.
   const nextRaw = form.get("next");
-  const afterConfirm = typeof nextRaw === "string" && /^\/courses\/[a-z0-9-]{1,60}\/checkout$/.test(nextRaw) ? nextRaw : "/dashboard?welcome=1";
+  const afterConfirm = typeof nextRaw === "string" && /^\/courses\/[a-z0-9-]{1,60}$/.test(nextRaw) ? `${nextRaw}?welcome=1` : "/dashboard?welcome=1";
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data: created, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -82,7 +83,8 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
     if (/database error/i.test(error.message)) return { message: "We could not save the student's details. Please check every step and try again." };
     return { message: "We could not create the account. Please check the details and try again." };
   }
-  return { ok: true, message: email };
+  // Already signed in when email confirmation is switched off in Supabase.
+  return { ok: true, message: email, next: created.session ? afterConfirm : undefined };
 }
 
 // ------------------------------------------------------------------ password reset

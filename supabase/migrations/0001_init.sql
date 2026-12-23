@@ -33,7 +33,7 @@ create table if not exists public.students (
   last_name       text not null check (length(last_name) between 1 and 60),
   date_of_birth   date not null,
   gender          text check (gender in ('female', 'male', 'other', 'prefer_not')),
-  grade           smallint not null check (grade between 4 and 8),          -- home class
+  grade           smallint not null check (grade between 3 and 8),          -- home class
   school_name     text not null check (length(school_name) <= 160),
   school_board    text,
   school_city     text not null check (length(school_city) <= 80),
@@ -65,13 +65,13 @@ create index if not exists students_grade on public.students (grade);
 -- Classes a teacher may see.
 create table if not exists public.teacher_grades (
   teacher_id  uuid not null references public.profiles (id) on delete cascade,
-  grade       smallint not null check (grade between 4 and 8),
+  grade       smallint not null check (grade between 3 and 8),
   primary key (teacher_id, grade)
 );
 
--- One row per class lab (Class 4-8): the price and on-sale flag used by the class checkout.
+-- One row per class lab (Class 3-8): the price and on-sale flag used by the class checkout.
 create table if not exists public.courses (
-  grade        smallint primary key check (grade between 4 and 8),
+  grade        smallint primary key check (grade between 3 and 8),
   slug         text not null unique,
   title        text not null,
   tagline      text not null default '',
@@ -84,7 +84,7 @@ create table if not exists public.courses (
 create table if not exists public.coupons (
   code         text primary key check (code ~ '^[A-Z0-9_-]{3,30}$'),
   percent_off  integer not null check (percent_off between 1 and 100),
-  grade        smallint check (grade between 4 and 8),   -- null = any class / course
+  grade        smallint check (grade between 3 and 8),   -- null = any class / course
   max_uses     integer check (max_uses > 0),
   used_count   integer not null default 0,
   valid_until  date,
@@ -120,7 +120,7 @@ create index if not exists orders_status_year on public.orders (status, academic
 create table if not exists public.enrolments (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid not null references auth.users (id) on delete cascade,
-  grade          smallint not null check (grade between 4 and 8),
+  grade          smallint not null check (grade between 3 and 8),
   academic_year  text not null check (academic_year ~ '^[0-9]{4}-[0-9]{2}$'),
   valid_from     date not null,
   valid_until    date not null check (valid_until >= valid_from),
@@ -135,7 +135,7 @@ create index if not exists enrolments_grade on public.enrolments (grade, academi
 -- Saved lab work (one blob per student per class).
 create table if not exists public.lab_state (
   user_id     uuid not null references auth.users (id) on delete cascade,
-  grade       smallint not null check (grade between 4 and 8),
+  grade       smallint not null check (grade between 3 and 8),
   data        jsonb not null default '{}'::jsonb,
   updated_at  timestamptz not null default now(),
   primary key (user_id, grade)
@@ -145,7 +145,7 @@ create index if not exists lab_state_grade on public.lab_state (grade);
 -- Lessons / experiments a student has completed.
 create table if not exists public.progress (
   user_id     uuid not null references auth.users (id) on delete cascade,
-  grade       smallint not null check (grade between 4 and 8),
+  grade       smallint not null check (grade between 3 and 8),
   item        text not null check (length(item) <= 200),
   first_seen  timestamptz not null default now(),
   primary key (user_id, grade, item)
@@ -156,7 +156,7 @@ create table if not exists public.announcements (
   id          uuid primary key default gen_random_uuid(),
   title       text not null check (length(title) between 3 and 120),
   body        text not null check (length(body) between 3 and 2000),
-  grade       smallint check (grade between 4 and 8),   -- null = everyone
+  grade       smallint check (grade between 3 and 8),   -- null = everyone
   pinned      boolean not null default false,
   created_by  uuid references auth.users (id) on delete set null,
   created_at  timestamptz not null default now()
@@ -385,9 +385,12 @@ drop policy if exists "ask for own data" on public.data_requests;
 create policy "ask for own data" on public.data_requests for insert to authenticated
   with check (user_id = auth.uid() and status = 'open');
 
--- ---------------------------------------------------------------- the five class labs
+-- ---------------------------------------------------------------- the six class labs
 -- Prices are placeholders: change them in Admin -> Courses.
 insert into public.courses (grade, slug, title, tagline, description, lab_name, price_paise, is_active) values
+  (3, 'class-3', 'Class 3 · What can AI do with words and sounds?', 'Meet AI through speech, text and chatbots',
+   'Connect blocks into AI pipelines, use speech and text, and build chatbots that respond. Learn how computers hear, read, understand and speak without writing code.',
+   'AI Starter IDE', 199900, true),
   (4, 'class-4', 'Class 4 · What is AI?', 'Teach a computer to see, no typing needed',
    'Build vision models with blocks. Learn the difference between rules and learning, teach the AI with your own photos and find out why it sometimes fails.',
    'AI Vision Studio', 199900, true),

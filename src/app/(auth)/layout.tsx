@@ -6,8 +6,7 @@ import { ShieldCheck, Sparkles, Camera } from "lucide-react";
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
-      <aside className="relative hidden overflow-hidden bg-[#110f2a] p-12 text-white lg:flex lg:flex-col">
-        <div className="mesh absolute inset-0 opacity-90" aria-hidden />
+      <aside className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col">
         <div className="dotgrid absolute inset-0 opacity-30" aria-hidden />
         <Link href="/" className="relative flex items-center gap-2.5 font-display text-xl font-bold"><Logo size={36} /> {site.name}</Link>
         <div className="relative mt-auto max-w-md">

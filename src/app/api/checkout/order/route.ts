@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth";
-import { isGrade, type Grade } from "@/lib/config";
+import { isGrade, PAY_LATER, type Grade } from "@/lib/config";
 import { quote } from "@/lib/pricing";
 import { purchaseYear, validityFor } from "@/lib/academic-year";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
   const q = await quote(grade, parsed.data.coupon);
   if (!q) return NextResponse.json({ error: "This class is not available right now." }, { status: 404 });
   if (q.couponError) return NextResponse.json({ error: q.couponError }, { status: 400 });
+  if (q.amount > 0 && !env.paymentsOpen()) return NextResponse.json({ error: PAY_LATER }, { status: 503 });
 
   const { data: order, error } = await admin.from("orders").insert({
     user_id: viewer.id, grade, academic_year: ay.label, list_price_paise: q.listPrice,

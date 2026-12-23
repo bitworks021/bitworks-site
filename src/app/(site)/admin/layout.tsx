@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, BookOpen, Megaphone, School, ShieldAlert, Ticket, Users, Wallet, UserCog } from "lucide-react";
+import { BarChart3, BookOpen, LayoutTemplate, Megaphone, School, ShieldAlert, Ticket, Users, Wallet, UserCog } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 
 const NAV = [
@@ -8,6 +8,7 @@ const NAV = [
   { href: "/admin/schools", label: "Schools", icon: School },
   { href: "/admin/payments", label: "Payments", icon: Wallet },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { href: "/admin/pages", label: "Pages", icon: LayoutTemplate },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { href: "/admin/staff", label: "Teachers & admins", icon: UserCog },

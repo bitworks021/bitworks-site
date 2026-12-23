@@ -40,6 +40,27 @@ export async function revokeAccess(form: FormData) {
   if (data) revalidatePath(`/admin/students/${data.user_id}`);
 }
 
+/** Open a course for a student who paid another way (cash, direct UPI) or gets it free. */
+export async function grantCourse(form: FormData) {
+  const { db, audit } = await adminCtx();
+  const userId = z.string().uuid().parse(form.get("user_id")), courseId = z.string().uuid().parse(form.get("course_id"));
+  const { data: c } = await db.from("catalog_courses").select("grade").eq("id", courseId).maybeSingle();
+  if (!c || c.grade) return;                        // class labs have their own access, above
+  const { error } = await db.from("course_enrolments").insert({ user_id: userId, course_id: courseId, source: "admin" });
+  if (error && error.code !== "23505") throw new Error("Could not open the course. Please try again.");
+  await audit("course.grant", userId, { course: courseId });
+  revalidatePath(`/admin/students/${userId}`);
+}
+
+export async function removeCourse(form: FormData) {
+  const { db, audit } = await adminCtx();
+  const id = z.string().uuid().parse(form.get("enrolment_id"));
+  const { data } = await db.from("course_enrolments").delete().eq("id", id).select("user_id, course_id").maybeSingle();
+  if (!data) return;
+  await audit("course.remove", data.user_id, { course: data.course_id });
+  revalidatePath(`/admin/students/${data.user_id}`);
+}
+
 export async function changeClass(form: FormData) {
   const { db, audit } = await adminCtx();
   const userId = z.string().uuid().parse(form.get("user_id"));

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink, Pencil, Plus } from "lucide-react";
+import { ExternalLink, LayoutTemplate, Pencil, Plus } from "lucide-react";
 import { adminDb } from "@/lib/admin-db";
 import { formatINR } from "@/lib/config";
 import { Alert, Badge, Button, Card, LinkButton } from "@/components/ui";
@@ -35,7 +35,7 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/adm
         <div className="mt-6">
           <Alert tone="warn" title="The course catalog is not set up yet">
             Run <code>supabase/migrations/20261130120000_course_catalog.sql</code> in the Supabase SQL editor, then reload this page.
-            It adds the course tables and creates pages for Classes 4–8.
+            It adds the course tables and creates pages for Classes 3–8.
           </Alert>
         </div>
       ) : (
@@ -68,6 +68,7 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/adm
                         <Button variant="ghost" size="sm">{c.is_published ? "Unpublish" : "Publish"}</Button>
                       </form>
                       <Link href={`/admin/courses/${c.id}`} className="grid size-9 place-items-center rounded-xl text-ink-2 hover:bg-sunk hover:text-ink" aria-label={`Edit ${c.title}`}><Pencil className="size-4" /></Link>
+                      <Link href={`/admin/pages/new?course=${c.id}`} className="grid size-9 place-items-center rounded-xl text-ink-2 hover:bg-sunk hover:text-ink" aria-label={`Design the page of ${c.title}`} title="Design the page"><LayoutTemplate className="size-4" /></Link>
                       <Link href={`/courses/${c.slug}`} target="_blank" className="grid size-9 place-items-center rounded-xl text-ink-2 hover:bg-sunk hover:text-ink" aria-label={`View ${c.title}`}><ExternalLink className="size-4" /></Link>
                     </div>
                   </td>

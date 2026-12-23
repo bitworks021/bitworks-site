@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Students" };
 export default async function StudentsPage({ searchParams }: PageProps<"/admin/students">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
-  const g = typeof sp.grade === "string" && ["4", "5", "6", "7", "8"].includes(sp.grade) ? Number(sp.grade) : null;
+  const g = typeof sp.grade === "string" && ["3", "4", "5", "6", "7", "8"].includes(sp.grade) ? Number(sp.grade) : null;
   const school = typeof sp.school === "string" ? schoolKey(sp.school.slice(0, 200)) : "";
   const db = await adminDb();
   let query = db.from("students").select("user_id, first_name, last_name, grade, school_name, city, parent_phone, parent_email, created_at").order("created_at", { ascending: false }).limit(200);

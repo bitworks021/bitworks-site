@@ -25,6 +25,7 @@
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
+  --color-sun: var(--sun);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
@@ -34,26 +35,27 @@
 }
 
 :root {
-  --bg: #f7f7fb;
+  --bg: #faf8f1;
   --bg-elev: #fff;
-  --bg-sunk: #eef0f7;
-  --ink: #14132b;
-  --ink-2: #4a4867;
-  --ink-3: #7b7a96;
-  --line: #e3e4ef;
-  --line-2: #d3d5e6;
-  --brand: #5b4bff;
-  --brand-2: #8b5cf6;
+  --bg-sunk: #f1eddf;
+  --ink: #16130a;
+  --ink-2: #4b4636;
+  --ink-3: #6e6853;
+  --line: #e4dfce;
+  --line-2: #cfc8b2;
+  --brand: #1740e0;
+  --brand-2: #1740e0;
   --brand-ink: #fff;
-  --brand-soft: #ecebff;
-  --accent: #ff6b4a;
+  --brand-soft: #e6ebff;
+  --accent: #f2502c;
+  --sun: #ffc629;
   --ok: #10b981;
   --warn: #f59e0b;
   --bad: #ef4444;
-  --ring: #5b4bff59;
-  --shadow-sm: 0 1px 2px #14132b0f, 0 1px 1px #14132b0a;
-  --shadow: 0 10px 30px -12px #14132b2e, 0 2px 6px #14132b0d;
-  --shadow-lg: 0 30px 60px -20px #281e7859;
+  --ring: #1740e059;
+  --shadow-sm: 0 1px 2px #16130a0f, 0 1px 1px #16130a0a;
+  --shadow: 0 10px 30px -12px #16130a2e, 0 2px 6px #16130a0d;
+  --shadow-lg: 0 30px 60px -20px #16130a4d;
   --radius: 18px;
   color-scheme: light;
 }
@@ -117,10 +119,7 @@ h3,
 }
 
 .grad-text {
-  background: linear-gradient(100deg, var(--brand) 0%, var(--brand-2) 45%, var(--accent) 100%);
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: var(--sun);
 }
 
 .mesh {
@@ -162,7 +161,7 @@ h3,
 }
 select.input {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b7a96' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236e6853' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 14px center;
   background-repeat: no-repeat;
   padding-right: 38px;
@@ -270,3 +269,22 @@ select.input {
     transform: none;
   }
 }
+
+/* Page builder (components/page-blocks.tsx). Tailwind's reset removes list and heading styles, so
+   formatted text gets them back; blocks inside a Columns block drop their own margins. */
+.bw-prose { font-size: 1.125rem; line-height: 1.65; }
+.bw-prose p, .bw-prose ul, .bw-prose ol, .bw-prose blockquote { margin: 0 0 1em; }
+.bw-prose h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.2; margin: 1.2em 0 0.5em; }
+.bw-prose h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.25; margin: 1.2em 0 0.4em; }
+.bw-prose ul { list-style: disc; padding-left: 1.4em; }
+.bw-prose ol { list-style: decimal; padding-left: 1.4em; }
+.bw-prose li > p { margin: 0 0 0.3em; }
+.bw-prose a { text-decoration: underline; font-weight: 600; }
+.bw-prose blockquote { border-left: 5px solid var(--accent); padding-left: 1em; }
+.bw-prose hr { border-color: currentColor; opacity: 0.3; margin: 1.5em 0; }
+.bw-prose :first-child { margin-top: 0; }
+.bw-col > * + * { margin-top: 1.5rem; }
+.bw-col .bw-band { background: none; color: inherit; }
+.bw-col .bw-wrap { max-width: none; padding: 0; }
+/* Tells the page editor (Puck) that its styles come from our own files, so it does not also fetch a font from another site. */
+:root { --_puck-styles-loaded: "true"; }

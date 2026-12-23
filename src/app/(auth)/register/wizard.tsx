@@ -88,10 +88,15 @@ export function RegisterWizard({ initialGrade, next = "" }: { initialGrade: stri
     return (
       <motion.div initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} className="card mt-8 p-8 text-center">
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-ok/15 text-ok"><MailCheck className="size-8" /></div>
-        <h2 className="mt-5 text-2xl font-bold">Almost done: check your email</h2>
-        <p className="mt-2 text-ink-2">We sent a confirmation link to <strong className="text-ink">{state.message}</strong>. Open it to verify the account, then sign in to choose a plan and start learning.</p>
+        <h2 className="mt-5 text-2xl font-bold">{state.next ? "You are registered" : "Almost done: check your email"}</h2>
+        {state.next ? <>
+        <p className="mt-2 text-ink-2">Your account is ready. You can pay for a course now or later.</p>
+        <Link href={state.next} className="mt-6 inline-block font-semibold text-brand hover:underline">Continue →</Link>
+        </> : <>
+        <p className="mt-2 text-ink-2">We sent a confirmation link to <strong className="text-ink">{state.message}</strong>. Open it to finish registering. You can pay for a course now or later.</p>
         <p className="mt-4 text-sm text-ink-3">No email after 5 minutes? Check Spam/Promotions.</p>
         <Link href="/login" className="mt-6 inline-block font-semibold text-brand hover:underline">Go to sign in →</Link>
+        </>}
       </motion.div>
     );
   }
@@ -159,7 +164,7 @@ export function RegisterWizard({ initialGrade, next = "" }: { initialGrade: stri
               ))}
             </div>
             {err("grade") && <p role="alert" className="mt-1.5 text-[13px] font-medium text-bad">{err("grade")}</p>}
-            <p className="mt-2 text-[13px] text-ink-3">This is the student&apos;s home class. You can add more classes from the dashboard after registering; each one is unlocked separately.</p>
+            <p className="mt-2 text-[13px] text-ink-3">This is the student&apos;s home class. You can add more classes from the dashboard after registering; each one opens after you pay for it.</p>
           </div>
         </fieldset>
 

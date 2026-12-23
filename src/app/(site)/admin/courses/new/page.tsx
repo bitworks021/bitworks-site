@@ -18,9 +18,9 @@ export default async function NewCoursePage() {
         takenGrades={(data ?? []).map((r) => r.grade as number)}
         enrolments={0}
         course={{
-          slug: "", title: "", subtitle: "", summary: "", emoji: "📘", color: "#5b4bff", audience: "", duration: "", format: "",
+          slug: "", title: "", subtitle: "", summary: "", emoji: "📘", color: "#1740e0", audience: "", duration: "", format: "",
           price: 0, price_note: "per student", grade: "", highlights: "", outcomes: "", requirements: "", modules: "", faqs: "",
-          cta_label: "", sort_order: 100, is_published: false,
+          cta_label: "", sort_order: 100, is_published: false, start_date: "", end_date: "", delivery_modes: [],
         }}
       />
     </div>

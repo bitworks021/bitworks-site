@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!-- Netlify reads this file when the site is deployed, to learn which forms exist. Visitors never see it.
+       The field names must match src/components/contact-form.tsx. -->
+  <head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Forms</title></head>
+  <body>
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contact">
+      <input type="hidden" name="subject" value="New message from the BITworks website">
+      <input name="bot-field">
+      <input name="name">
+      <input type="email" name="email">
+      <input name="phone">
+      <input name="topic">
+      <input name="class">
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>

@@ -1,21 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Baloo_2, JetBrains_Mono, Mukta } from "next/font/google";
 import "./globals.css";
-import { site } from "@/lib/config";
+import { indexable, site, siteUrl } from "@/lib/config";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
-const body = Inter({ variable: "--font-body", subsets: ["latin"] });
+const display = Baloo_2({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
+const body = Mukta({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "600"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: `${site.name} · AI courses for Classes 4–8`, template: `%s · ${site.name}` },
-  description: "Hands-on AI and Python courses for school students in Classes 4–8. Build face, gesture and language AI in the browser, test it like a scientist, and learn to use it responsibly.",
-  openGraph: { title: site.name, description: site.tagline, type: "website" },
+  metadataBase: new URL(siteUrl),
+  title: { default: `AI labs and robotics classes for school children · ${site.short}`, template: `%s · ${site.name}` },
+  description: "BITworks teaches AI and robotics to school children in Classes 3 to 8. Hands-on AI labs, Python, ESP32 robots and sensors, in person, live online or recorded.",
+  applicationName: site.name,
+  alternates: { canonical: "./" },              // each page names its own address, so copies on other addresses do not compete with it
+  openGraph: { siteName: site.name, type: "website", locale: "en_IN", url: "./" },
+  twitter: { card: "summary_large_image" },
+  // The code Google Search Console gives you to prove the site is yours (see README).
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
+  ...(!indexable && { robots: { index: false } }),
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7fb",
+  themeColor: "#ffc629",
 };
 
 // Marks that JavaScript runs, before the first paint (scroll reveals use it).

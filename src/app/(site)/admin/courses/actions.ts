@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DELIVERY } from "@/lib/config";
 import type { FormState } from "@/app/(auth)/actions";
 
 /** Every action checks the admin role first (pages are not enough), then uses the service client. */
@@ -46,6 +47,8 @@ const CourseForm = z.object({
   modules: pairs(40),
   faqs: pairs(20),
   cta_label: z.string().trim().max(60).default(""),
+  start_date: z.union([z.literal(""), z.iso.date("Pick a date")]).default(""),
+  end_date: z.union([z.literal(""), z.iso.date("Pick a date")]).default(""),
   sort_order: z.coerce.number().int().min(0).max(10000).default(100),
 });
 
@@ -62,6 +65,8 @@ export async function saveCatalogCourse(_: FormState, form: FormData): Promise<F
     return { errors, message: "Please fix the highlighted fields." };
   }
   const f = parsed.data;
+  if (f.start_date && f.end_date && f.end_date < f.start_date) return { errors: { end_date: "The last day is before the first day." }, message: "Please fix the highlighted fields." };
+  const delivery = form.getAll("delivery_modes").map(String).filter((m) => m in DELIVERY);
   const slug = f.slug ? slugify(f.slug) : slugify(f.title);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { errors: { slug: "Use letters, numbers and dashes, e.g. summer-ai-camp" }, message: "Please fix the highlighted fields." };
   if (["new", "checkout"].includes(slug)) return { errors: { slug: "This address is reserved. Choose another one." } };
@@ -72,6 +77,7 @@ export async function saveCatalogCourse(_: FormState, form: FormData): Promise<F
     grade: f.grade ? Number(f.grade) : null, highlights: f.highlights, outcomes: f.outcomes, requirements: f.requirements,
     modules: f.modules.map(([title, description]) => ({ title, description })), faqs: f.faqs.map(([q, a]) => ({ q, a })),
     cta_label: f.cta_label, is_published: form.get("is_published") === "on", sort_order: f.sort_order,
+    start_date: f.start_date || null, end_date: f.end_date || null, delivery_modes: delivery,
   };
 
   let previousSlug: string | null = null;
@@ -86,6 +92,7 @@ export async function saveCatalogCourse(_: FormState, form: FormData): Promise<F
   if (error || !data) {
     if (error?.code === "23505" && /grade/.test(error.message)) return { errors: { grade: `Class ${f.grade} already has a course page.` } };
     if (error?.code === "23505") return { errors: { slug: "Another course already uses this address." } };
+    if (error?.code === "PGRST204") return { message: "The course dates are not set up in the database yet. Run supabase/migrations/20261220090000_page_builder.sql first." };
     if (error?.code === "42P01") return { message: "The course tables are missing. Run supabase/migrations/20261130120000_course_catalog.sql first." };
     return { message: "Could not save the course. Please try again." };
   }
@@ -104,6 +111,39 @@ export async function saveCatalogCourse(_: FormState, form: FormData): Promise<F
     ...(previousSlug && previousSlug !== slug ? [`/courses/${previousSlug}`] : [])]) revalidatePath(p);
   if (!existingId) redirect(`/admin/courses/${data.id}?created=1`);
   return { ok: true, message: row.is_published ? "Saved. The course page is live." : "Saved as a draft. Only admins can see it." };
+}
+
+const MaterialForm = z.object({
+  id: z.string().uuid().optional(), course_id: z.string().uuid(),
+  title: z.string().trim().min(1, "Give the lesson a title").max(160), note: z.string().trim().max(4000).default(""),
+  url: z.union([z.literal(""), z.url({ protocol: /^https?$/, message: "Paste a full link that starts with https://" }).max(1000, "This link is too long")]),
+  position: z.coerce.number({ message: "Enter a number" }).int("Enter a whole number").min(0).max(10000),
+});
+
+/** Add or change a lesson that students see after payment. */
+export async function saveMaterial(_: FormState, form: FormData): Promise<FormState> {
+  const { db, audit } = await adminCtx();
+  const raw = Object.fromEntries([...form.entries()].map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
+  const parsed = MaterialForm.safeParse(raw);
+  if (!parsed.success) return { errors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])), message: "Please fix the highlighted fields." };
+  const { id, ...row } = parsed.data;
+  const { data, error } = id
+    ? await db.from("course_materials").update(row).eq("id", id).eq("course_id", row.course_id).select("id").maybeSingle()
+    : await db.from("course_materials").insert(row).select("id").single();
+  if (error?.code === "42P01" || error?.code === "PGRST205") return { message: "Lessons are not set up in the database yet. Run supabase/migrations/20261221090000_course_materials.sql first." };
+  if (error || !data) return { message: "Could not save the lesson. Please try again." };
+  await audit(id ? "material.update" : "material.create", data.id, { course: row.course_id, title: row.title });
+  revalidatePath(`/admin/courses/${row.course_id}`);
+  return { ok: true, message: id ? "Lesson saved." : "Lesson added." };
+}
+
+export async function deleteMaterial(form: FormData) {
+  const { db, audit } = await adminCtx();
+  const id = z.string().uuid().parse(form.get("id"));
+  const { data } = await db.from("course_materials").delete().eq("id", id).select("course_id, title").maybeSingle();
+  if (!data) return;
+  await audit("material.delete", id, data);
+  revalidatePath(`/admin/courses/${data.course_id}`);
 }
 
 /** Publish or unpublish from the course list. */

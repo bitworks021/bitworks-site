@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { classMeta, isGrade, type Grade } from "@/lib/config";
 import { quote } from "@/lib/pricing";
 import { formatDate, purchaseYear } from "@/lib/academic-year";
@@ -23,9 +24,10 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[gra
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-bold">Unlock Class {grade}</h1>
-      <p className="mt-2 text-ink-2">Secure payment by Razorpay · UPI, cards, net banking and wallets.</p>
+      <h1 className="text-3xl font-bold">Pay for Class {grade}</h1>
+      <p className="mt-2 text-ink-2">The class opens as soon as your payment is done. UPI, cards, net banking and wallets, by Razorpay.</p>
       <CheckoutClient
+        paymentsOpen={env.paymentsOpen()}
         color={classMeta[grade].color}
         listPrice={q.listPrice}
         lineLabel={`Class ${grade} · ${ay.label}`}

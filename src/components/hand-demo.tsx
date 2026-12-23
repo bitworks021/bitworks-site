@@ -71,7 +71,7 @@ export function HandDemo() {
           total += countFingers(pts, res.handedness[i]?.[0]?.categoryName ?? "Right");
           ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.85)";
           for (const [a, b] of LINKS) { ctx.beginPath(); ctx.moveTo(pts[a].x * c.width, pts[a].y * c.height); ctx.lineTo(pts[b].x * c.width, pts[b].y * c.height); ctx.stroke(); }
-          pts.forEach((p, j) => { ctx.beginPath(); ctx.fillStyle = [4, 8, 12, 16, 20].includes(j) ? "#ff6b4a" : "#7c6cff"; ctx.arc(p.x * c.width, p.y * c.height, j % 4 === 0 ? 7 : 5, 0, 7); ctx.fill(); });
+          pts.forEach((p, j) => { ctx.beginPath(); ctx.fillStyle = [4, 8, 12, 16, 20].includes(j) ? "#f2502c" : "#ffc629"; ctx.arc(p.x * c.width, p.y * c.height, j % 4 === 0 ? 7 : 5, 0, 7); ctx.fill(); });
         });
         setFingers(res.landmarks.length ? total : null);
       };
@@ -87,14 +87,14 @@ export function HandDemo() {
   function end() { stop.current(); stop.current = () => {}; setStatus("idle"); setFingers(null); }
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] border border-white/10 bg-[#0f0d24] shadow-lift">
+    <div className="relative aspect-[4/5] w-full overflow-hidden sm:aspect-[4/3] rounded-[28px] border border-white/10 bg-ink shadow-lift">
       <video ref={video} playsInline muted className={`absolute inset-0 size-full -scale-x-100 object-cover ${status === "live" ? "opacity-100" : "opacity-0"}`} />
       <canvas ref={canvas} className="absolute inset-0 size-full -scale-x-100 object-cover" aria-hidden />
 
       {status !== "live" && (
         <div className="absolute inset-0 grid place-items-center p-6 text-center text-white">
           <div className="dotgrid absolute inset-0 opacity-20" aria-hidden />
-          <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-[#7c6cff]/40 to-transparent animate-scan" aria-hidden />
+          <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-sun/40 to-transparent animate-scan" aria-hidden />
           <div className="relative max-w-xs">
             <div className="mx-auto mb-4 grid size-16 place-items-center rounded-2xl bg-white/10 animate-float"><Hand className="size-8" /></div>
             <h3 className="font-display text-2xl font-bold">Try real AI, right now</h3>
@@ -102,7 +102,7 @@ export function HandDemo() {
             {status === "denied" && <p className="mt-3 text-sm text-amber-300">Camera permission was blocked. Allow it in the address bar to try.</p>}
             {status === "error" && <p className="mt-3 text-sm text-amber-300">This browser couldn&apos;t start the demo. Try Chrome or Edge.</p>}
             <button onClick={start} disabled={status === "loading"}
-              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-[#14132b] transition hover:scale-[1.03] disabled:opacity-70">
+              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-semibold text-ink transition hover:scale-[1.03] disabled:opacity-70">
               {status === "loading" ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
               {status === "loading" ? "Loading the AI model…" : "Turn on camera"}
             </button>

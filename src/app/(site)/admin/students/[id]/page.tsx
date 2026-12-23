@@ -7,7 +7,7 @@ import { formatINR, GRADES } from "@/lib/config";
 import { formatDate } from "@/lib/academic-year";
 import { LABS } from "@/lib/labs";
 import { Badge, Button, Card } from "@/components/ui";
-import { changeClass, grantAccess, revokeAccess, setStudentSchool } from "../../actions";
+import { changeClass, grantAccess, grantCourse, removeCourse, revokeAccess, setStudentSchool } from "../../actions";
 import { getSchools } from "@/lib/schools";
 
 export const metadata: Metadata = { title: "Student" };
@@ -16,14 +16,19 @@ export default async function StudentDetail({ params }: PageProps<"/admin/studen
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
   const db = await adminDb();
-  const [{ data: s }, { data: enrol }, { data: orders }, { count }, { data: profile }, schools] = await Promise.all([
+  const [{ data: s }, { data: enrol }, { data: orders }, { count }, { data: profile }, schools, { data: own }, { data: courses }, { data: courseOrders }] = await Promise.all([
     db.from("students").select("*").eq("user_id", id).maybeSingle(),
     db.from("enrolments").select("*").eq("user_id", id).order("created_at", { ascending: false }),
     db.from("orders").select("*").eq("user_id", id).order("created_at", { ascending: false }),
     db.from("progress").select("item", { count: "exact", head: true }).eq("user_id", id),
     db.from("profiles").select("email, role").eq("id", id).maybeSingle(),
     getSchools(),
+    db.from("course_enrolments").select("id, course_id, source, created_at, catalog_courses(title)").eq("user_id", id).order("created_at", { ascending: false }),
+    db.from("catalog_courses").select("id, title").is("grade", null).order("title"),
+    db.from("course_orders").select("id, amount_paise, status, created_at, catalog_courses(title)").eq("user_id", id).order("created_at", { ascending: false }),
   ]);
+  const titleOf = (r: { catalog_courses: unknown }) => (r.catalog_courses as { title: string } | null)?.title ?? "Course";
+  const free = (courses ?? []).filter((c) => !own?.some((e) => e.course_id === c.id));
   if (!s) notFound();
   const row = (k: string, v: React.ReactNode) => <div><dt className="text-xs text-ink-3">{k}</dt><dd className="font-medium">{v || "—"}</dd></div>;
 
@@ -69,6 +74,25 @@ export default async function StudentDetail({ params }: PageProps<"/admin/studen
               <Button size="sm" variant="soft">Grant access for this academic year (free)</Button>
             </form>
             <p className="mt-2 text-xs text-ink-3">A student can have access to several classes.</p>
+            <h3 className="mt-6 font-bold">Other courses</h3>
+            <ul className="mt-3 space-y-2 text-sm">
+              {(own ?? []).map((e) => (
+                <li key={e.id} className="flex items-center justify-between gap-3 rounded-xl bg-sunk px-3 py-2">
+                  <span>{titleOf(e)} · since {formatDate(e.created_at.slice(0, 10))} · {e.source}</span>
+                  <form action={removeCourse}><input type="hidden" name="enrolment_id" value={e.id} /><Button size="sm" variant="ghost" className="text-bad">Remove</Button></form>
+                </li>
+              ))}
+              {!own?.length && <li className="text-ink-3">None yet.</li>}
+            </ul>
+            {free.length > 0 && (
+              <form action={grantCourse} className="mt-4 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="user_id" value={id} />
+                <label htmlFor="grant-course" className="sr-only">Course</label>
+                <select id="grant-course" name="course_id" className="input w-60">{free.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+                <Button size="sm" variant="soft">Open this course</Button>
+              </form>
+            )}
+            <p className="mt-2 text-xs text-ink-3">Use this when a family paid by cash or direct transfer.</p>
           </Card>
           <Card className="p-6">
             <h2 className="font-bold">School</h2>
@@ -100,7 +124,13 @@ export default async function StudentDetail({ params }: PageProps<"/admin/studen
                   <span>{o.status === "paid" ? <Link className="font-semibold text-brand" href={`/receipts/${o.id}`}>{o.receipt_no}</Link> : <Badge color={o.status === "failed" ? "#ef4444" : "#7b7a96"}>{o.status}</Badge>}</span>
                 </li>
               ))}
-              {!orders?.length && <li className="text-ink-3">No orders.</li>}
+              {(courseOrders ?? []).map((o) => (
+                <li key={o.id} className="flex justify-between gap-3">
+                  <span>{formatDate(o.created_at.slice(0, 10))} · {titleOf(o)} · {formatINR(o.amount_paise)}</span>
+                  <Badge color={o.status === "paid" ? "#10b981" : o.status === "failed" ? "#ef4444" : "#7b7a96"}>{o.status}</Badge>
+                </li>
+              ))}
+              {!orders?.length && !courseOrders?.length && <li className="text-ink-3">No orders.</li>}
             </ul>
           </Card>
         </div>

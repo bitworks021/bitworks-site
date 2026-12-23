@@ -7,7 +7,9 @@ import { schoolKey } from "@/lib/schools";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCourse } from "@/lib/courses";
-import { classMeta, formatINR, isGrade, type Grade } from "@/lib/config";
+import { classMeta, courseDates, formatINR, isGrade, PAY_LATER, type Grade } from "@/lib/config";
+import { env } from "@/lib/env";
+import type { CatalogCourse } from "@/lib/catalog";
 import { LABS, labHref } from "@/lib/labs";
 import { formatDate, purchaseYear } from "@/lib/academic-year";
 import { Alert, buttonClass, Card, LinkButton, ProgressRing } from "@/components/ui";
@@ -39,22 +41,29 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   const m = classMeta[grade];
   const enrolment = activeEnrolment(v, grade);
   const supabase = await createClient();
-  const [course, { count }, { data: annAll }, { data: orders }, { data: myCourses }] = await Promise.all([
+  const [course, { count }, { data: annAll }, { data: orders }, { data: myCourses }, { data: courseOrders }] = await Promise.all([
     getCourse(grade),
     createAdminClient().from("progress").select("item", { count: "exact", head: true }).eq("user_id", v.id).eq("grade", grade),
     // Announcements for everyone and for each class this student has (fetched on the server for exactly those classes),
     // then kept only if they are for every school or for this student's school.
     createAdminClient().from("announcements").select("id, title, body, created_at, pinned, grade, school_key")
       .or(`grade.is.null,grade.in.(${myGrades.join(",")})`).order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(40),
-    supabase.from("orders").select("id, status, amount_paise, receipt_no, paid_at").eq("user_id", v.id).eq("status", "paid").order("paid_at", { ascending: false }).limit(3),
+    supabase.from("orders").select("id, grade, amount_paise, paid_at").eq("user_id", v.id).eq("status", "paid").order("paid_at", { ascending: false }).limit(10),
     // Catalog courses (not class labs) this student has bought. Empty until the course-catalog migration has run.
-    supabase.from("course_enrolments").select("id, catalog_courses(title, slug, emoji)").eq("user_id", v.id).order("created_at", { ascending: false }),
+    // Read on the server so a course stays here after it is taken off sale.
+    createAdminClient().from("course_enrolments").select("id, created_at, catalog_courses(*)").eq("user_id", v.id).order("created_at", { ascending: false }),
+    createAdminClient().from("course_orders").select("id, amount_paise, paid_at, catalog_courses(title)").eq("user_id", v.id).eq("status", "paid").order("paid_at", { ascending: false }).limit(10),
   ]);
   const ann = (annAll ?? []).filter((a) => !a.school_key || a.school_key === schoolKey(s.school_name)).slice(0, 5);
   const enrolledCourses = (myCourses ?? []).flatMap((r) => {
-    const cc = r.catalog_courses as unknown as { title: string; slug: string; emoji: string } | null;
-    return cc ? [{ id: r.id as string, ...cc }] : [];
+    const cc = r.catalog_courses as unknown as CatalogCourse | null;
+    return cc ? [{ ...cc, id: r.id as string }] : [];
   });
+  const payments = [
+    ...(orders ?? []).map((o) => ({ id: o.id as string, name: `Class ${o.grade}`, amount: o.amount_paise as number, on: o.paid_at as string | null, receipt: `/receipts/${o.id}` as string | null })),
+    ...(courseOrders ?? []).map((o) => ({ id: o.id as string, name: (o.catalog_courses as unknown as { title: string } | null)?.title ?? "Course", amount: o.amount_paise as number, on: o.paid_at as string | null, receipt: null })),
+  ].sort((a, b) => (b.on ?? "").localeCompare(a.on ?? ""));
+  const canPay = env.paymentsOpen();
   const done = count ?? 0, total = LABS[grade].total;
   const hour = new Date().toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" });
   const greet = Number(hour) < 12 ? "Good morning" : Number(hour) < 17 ? "Good afternoon" : "Good evening";
@@ -62,9 +71,9 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="space-y-3">
-        {sp.welcome && <Alert tone="ok" title="Email confirmed 🎉">Welcome to the lab! Unlock the class below to start.</Alert>}
-        {sp.enrolled && <Alert tone="ok" title="You are enrolled 🎉">Your enrolment is confirmed. You can find the course under <em>My courses</em> below.</Alert>}
-        {sp.paid && <Alert tone="ok" title="Payment successful">Class {grade} is unlocked{enrolment ? ` for ${enrolment.academic_year}` : ""}. Have fun building AI!</Alert>}
+        {sp.welcome && <Alert tone="ok" title="You are registered">Your account is ready. Choose a course now or later; each one opens once you pay for it.</Alert>}
+        {sp.enrolled && <Alert tone="ok" title="You are enrolled 🎉">Your enrolment is confirmed. Open the course under <em>My courses</em> below.</Alert>}
+        {sp.paid && <Alert tone="ok" title="Payment successful">Class {grade} is open{enrolment ? ` for ${enrolment.academic_year}` : ""}. Have fun building AI!</Alert>}
         {sp.password && <Alert tone="ok">Your password was changed.</Alert>}
         {sp.denied && <Alert tone="warn">That page is only for teachers or administrators.</Alert>}
       </div>
@@ -87,7 +96,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
       </nav>
 
       {/* hero */}
-      <section className="relative mt-6 overflow-hidden rounded-[28px] p-8 text-white sm:p-10" style={{ background: `linear-gradient(120deg, ${m.color}, #5b4bff)` }}>
+      <section className="relative mt-6 overflow-hidden rounded-[28px] p-8 text-white sm:p-10" style={{ background: `linear-gradient(120deg, ${m.color}, #1740e0)` }}>
         <div className="dotgrid absolute inset-0 opacity-20" aria-hidden />
         <div className="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div>
@@ -109,6 +118,19 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
+          {enrolledCourses.length > 0 && (
+            <Card className="p-6">
+              <h2 className="text-xl font-bold">My courses</h2>
+              <ul className="mt-2 divide-y divide-line">
+                {enrolledCourses.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                    <div><p className="text-lg font-semibold"><span aria-hidden>{c.emoji}</span> {c.title}</p>{(courseDates(c) || c.duration) && <p className="text-sm text-ink-2">{[courseDates(c), c.duration].filter(Boolean).join(" · ")}</p>}</div>
+                    <LinkButton href={`/learn/course/${c.slug}`}>Open the course <ArrowRight className="size-4" /></LinkButton>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {enrolment ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <a href={labHref(grade)} className="group card relative overflow-hidden p-6 transition hover:-translate-y-0.5 hover:shadow-lift">
@@ -129,10 +151,11 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
             <Card className="relative overflow-hidden p-8">
               <div className="absolute -right-16 -top-16 size-56 rounded-full opacity-20 blur-3xl" style={{ background: m.color }} aria-hidden />
               <Rocket className="size-8" style={{ color: m.color }} />
-              <h2 className="mt-4 text-2xl font-bold">Unlock Class {grade} for {purchaseYear().label}</h2>
-              <p className="mt-2 max-w-lg text-ink-2">Get the full {course?.lab_name}, the lesson plan and progress tracking until {formatDate(purchaseYear().validUntil)}.</p>
+              <h2 className="mt-4 text-2xl font-bold">Class {grade} opens after payment</h2>
+              {!canPay && <p className="mt-2 max-w-lg font-medium">{PAY_LATER}</p>}
+              <p className="mt-2 max-w-lg text-ink-2">You get the full {course?.lab_name}, the lesson plan and progress tracking until {formatDate(purchaseYear().validUntil)}.</p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
-                <LinkButton href={`/checkout/${grade}`} size="lg">Unlock for {course ? formatINR(course.price_paise) : ""} <ArrowRight className="size-4" /></LinkButton>
+                {canPay ? <LinkButton href={`/checkout/${grade}`} size="lg">Pay {course ? formatINR(course.price_paise) : ""} <ArrowRight className="size-4" /></LinkButton> : <LinkButton href="/contact" size="lg">Contact us</LinkButton>}
                 <Link href={`/learn/${grade}`} className="font-semibold text-brand hover:underline">Preview the lessons</Link>
               </div>
             </Card>
@@ -155,16 +178,6 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
         </div>
 
         <aside className="space-y-6">
-          {enrolledCourses.length > 0 && (
-            <Card className="p-6">
-              <h2 className="flex items-center gap-2 font-bold"><BookOpen className="size-5 text-brand" /> My courses</h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {enrolledCourses.map((c) => (
-                  <li key={c.id}><Link href={`/courses/${c.slug}`} className="flex items-center gap-2 font-semibold hover:text-brand"><span aria-hidden>{c.emoji}</span> {c.title}</Link></li>
-                ))}
-              </ul>
-            </Card>
-          )}
           {v.activeGrades.length > 0 && (
             <Card className="p-6">
               <h2 className="flex items-center gap-2 font-bold"><CalendarClock className="size-5 text-brand" /> Access</h2>
@@ -178,12 +191,12 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
           )}
           <Card className="p-6">
             <h2 className="flex items-center gap-2 font-bold"><Receipt className="size-5 text-brand" /> Payments</h2>
-            {orders?.length ? (
+            {payments.length ? (
               <ul className="mt-3 space-y-2 text-sm">
-                {orders.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between">
-                    <span>{o.receipt_no} · {formatINR(o.amount_paise)}</span>
-                    <Link href={`/receipts/${o.id}`} className="font-semibold text-brand hover:underline">Receipt</Link>
+                {payments.map((o) => (
+                  <li key={o.id} className="flex items-start justify-between gap-3">
+                    <span><strong>{o.name}</strong><br />{formatINR(o.amount)}{o.on && ` · ${formatDate(o.on.slice(0, 10))}`}</span>
+                    {o.receipt && <Link href={o.receipt} className="font-semibold text-brand hover:underline">Receipt</Link>}
                   </li>
                 ))}
               </ul>

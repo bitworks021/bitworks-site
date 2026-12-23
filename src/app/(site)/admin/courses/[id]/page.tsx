@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, LayoutTemplate } from "lucide-react";
 import { adminDb } from "@/lib/admin-db";
 import { formatINR } from "@/lib/config";
 import { formatDate } from "@/lib/academic-year";
-import { Alert, Card } from "@/components/ui";
+import { Alert, Card, LinkButton } from "@/components/ui";
+import { getMaterials } from "@/lib/materials";
 import { CourseEditor } from "../course-editor";
+import { MaterialsEditor } from "../materials-editor";
 
 export const metadata: Metadata = { title: "Edit course" };
 
@@ -21,10 +23,11 @@ export default async function EditCoursePage({ params, searchParams }: PageProps
   const db = await adminDb();
   const { data: c } = await db.from("catalog_courses").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
-  const [{ data: taken }, { data: klass }, { data: enrolments }] = await Promise.all([
+  const [{ data: taken }, { data: klass }, { data: enrolments }, materials] = await Promise.all([
     db.from("catalog_courses").select("grade").not("grade", "is", null).neq("id", id),
     c.grade ? db.from("courses").select("price_paise").eq("grade", c.grade).maybeSingle() : Promise.resolve({ data: null }),
     db.from("course_enrolments").select("id, created_at, source, user_id, course_orders(amount_paise)").eq("course_id", id).order("created_at", { ascending: false }).limit(200),
+    getMaterials(id),
   ]);
   const ids = (enrolments ?? []).map((e) => e.user_id);
   const { data: students } = ids.length
@@ -36,9 +39,14 @@ export default async function EditCoursePage({ params, searchParams }: PageProps
   return (
     <div>
       <Link href="/admin/courses" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink"><ArrowLeft className="size-4" /> Courses</Link>
-      <h1 className="mt-3 text-3xl font-bold">{c.emoji} {c.title}</h1>
-      <p className="mb-6 mt-1 text-ink-2">/courses/{c.slug}</p>
-      {sp.created && <div className="mb-6"><Alert tone="ok" title="Course created">{c.is_published ? "The page is live." : "It is a draft: tick “Published” and save when it is ready."}</Alert></div>}
+      <div className="mb-6 mt-3 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">{c.emoji} {c.title}</h1>
+          <p className="mt-1 text-ink-2">/courses/{c.slug}</p>
+        </div>
+        <LinkButton href={`/admin/pages/new?course=${c.id}`} variant="secondary"><LayoutTemplate className="size-4" /> Design the page</LinkButton>
+      </div>
+      {sp.created && <div className="mb-6"><Alert tone="ok" title="Course created">{c.is_published ? "The page is live. Use “Design the page” to change how it looks." : "It is a draft: tick “Published” and save when it is ready."}</Alert></div>}
       <CourseEditor
         takenGrades={(taken ?? []).map((r) => r.grade as number)}
         enrolments={enrolments?.length ?? 0}
@@ -48,8 +56,18 @@ export default async function EditCoursePage({ params, searchParams }: PageProps
           grade: c.grade ? String(c.grade) : "", highlights: (c.highlights ?? []).join("\n"), outcomes: (c.outcomes ?? []).join("\n"),
           requirements: (c.requirements ?? []).join("\n"), modules: joinPairs(c.modules, "title", "description"), faqs: joinPairs(c.faqs, "q", "a"),
           cta_label: c.cta_label, sort_order: c.sort_order, is_published: c.is_published,
+          start_date: c.start_date ?? "", end_date: c.end_date ?? "", delivery_modes: c.delivery_modes ?? [],
         }}
       />
+
+      <Card className="mt-6 p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-xl font-bold">Lessons for paid students</h2>
+          <Link href={c.grade ? `/learn/${c.grade}` : `/learn/course/${c.slug}`} className="font-semibold text-brand hover:underline">See the student page</Link>
+        </div>
+        <p className="mb-5 mt-1 text-sm text-ink-2">Videos, live class links and documents. Students see them only after payment, or when you give them access. Anyone who has a link can still share it, so set YouTube videos to “Unlisted” and limit who can open your documents.</p>
+        <MaterialsEditor courseId={c.id} items={materials} />
+      </Card>
 
       {!c.grade && (
         <Card className="mt-6 overflow-x-auto">

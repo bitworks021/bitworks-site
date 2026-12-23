@@ -13,7 +13,7 @@ const siteCsp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseUrl} https://api.razorpay.com https://lumberjack.razorpay.com https://cdn.jsdelivr.net https://storage.googleapis.com https://api.postalpincode.in`,
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  "frame-src https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com",
   "media-src 'self' blob: mediastream:",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -21,6 +21,12 @@ const siteCsp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join("; ");
+
+// Preview mode (see `preview` in src/lib/config.ts): everything that needs an account or a payment is closed.
+const previewClosed = [
+  "/api/:path*", "/auth/:path*", "/register", "/login", "/forgot-password", "/reset-password", "/legal/:path*", "/courses/:slug/checkout",
+  "/dashboard", "/account", "/teacher", "/learn/:path*", "/checkout/:path*", "/receipts/:path*", "/admin/:path*", "/run/:path*", "/preview/:path*",
+];
 
 const nextConfig: NextConfig = {
   // Every page here depends on who is signed in, so we use plain dynamic rendering.
@@ -38,6 +44,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    if (process.env.NEXT_PUBLIC_SITE_PREVIEW !== "1") return [];
+    return previewClosed.map((source) => ({ source, destination: "/opening-soon", permanent: false }));
   },
   async headers() {
     return [

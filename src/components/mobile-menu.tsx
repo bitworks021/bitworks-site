@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { preview } from "@/lib/config";
 
 export function MobileMenu({ links, signedIn }: { links: { href: string; label: string }[]; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
@@ -17,7 +18,7 @@ export function MobileMenu({ links, signedIn }: { links: { href: string; label: 
   }, []);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "Close menu" : "Open menu"}
         className="grid size-10 place-items-center rounded-xl text-ink hover:bg-sunk">
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -30,7 +31,7 @@ export function MobileMenu({ links, signedIn }: { links: { href: string; label: 
               {links.map((l) => (
                 <li key={l.href}><Link href={l.href} className="block rounded-xl px-4 py-3 font-medium hover:bg-sunk">{l.label}</Link></li>
               ))}
-              {!signedIn && <li><Link href="/login" className="block rounded-xl px-4 py-3 font-medium hover:bg-sunk">Sign in</Link></li>}
+              {!signedIn && !preview && <li><Link href="/login" className="block rounded-xl px-4 py-3 font-medium hover:bg-sunk">Sign in</Link></li>}
               {signedIn && (
                 <li>
                   <form action="/auth/signout" method="post">

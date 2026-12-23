@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { formatINR } from "@/lib/config";
+import { formatINR, preview } from "@/lib/config";
 import type { CatalogCourse } from "@/lib/catalog";
 
 /** A course in a grid. Clicking it opens the course page (/courses/<slug>). */
@@ -22,8 +22,8 @@ export function CourseCard({ course: c }: { course: CatalogCourse }) {
       )}
       <div className="mt-auto flex items-end justify-between gap-3 pt-6">
         <div>
-          <span className="text-2xl font-bold">{c.price_paise ? formatINR(c.price_paise) : "Free"}</span>
-          {c.price_note && c.price_paise > 0 && <span className="block text-xs text-ink-3">{c.price_note}</span>}
+          <span className={preview ? "font-semibold" : "text-2xl font-bold"}>{preview ? "Price announced soon" : c.price_paise ? formatINR(c.price_paise) : "Free"}</span>
+          {!preview && c.price_note && c.price_paise > 0 && <span className="block text-xs text-ink-3">{c.price_note}</span>}
         </div>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand">Details <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
       </div>

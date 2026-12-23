@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const db = createAdminClient();
   const g = request.nextUrl.searchParams.get("grade");
   let q = db.from("students").select([...COLS, "user_id"].join(",")).order("grade").order("first_name");
-  if (g && ["4", "5", "6", "7", "8"].includes(g)) q = q.eq("grade", Number(g));
+  if (g && ["3", "4", "5", "6", "7", "8"].includes(g)) q = q.eq("grade", Number(g));
   const [{ data }, { data: enrol }] = await Promise.all([q, db.from("enrolments").select("user_id").eq("academic_year", academicYear().label).eq("revoked", false)]);
   const paid = new Set((enrol ?? []).map((e) => e.user_id));
   const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map((r) => [...COLS.map((c) => cell(r[c])), cell(paid.has(r.user_id as string) ? "yes" : "no")].join(","));

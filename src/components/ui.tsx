@@ -5,9 +5,9 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "soft";
 type Size = "sm" | "md" | "lg";
 
-const base = "inline-flex items-center justify-center gap-2 font-semibold rounded-2xl transition-all duration-150 select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]";
+const base = "inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-150 select-none disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white shadow-[0_8px_24px_-8px_var(--brand)] hover:brightness-110 hover:-translate-y-px",
+  primary: "bg-brand text-white hover:brightness-110 hover:-translate-y-px",
   secondary: "bg-elev text-ink border border-line-2 hover:border-brand hover:text-brand shadow-sm",
   ghost: "text-ink-2 hover:text-ink hover:bg-sunk",
   danger: "bg-bad text-white hover:brightness-110",

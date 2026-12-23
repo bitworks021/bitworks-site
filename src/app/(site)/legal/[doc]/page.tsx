@@ -22,9 +22,9 @@ const DOCS: Record<string, { title: string; sections: [string, string][] }> = {
   terms: {
     title: "Terms of use",
     sections: [
-      ["The service", `${site.name} provides online AI and coding courses for school students in Classes 4–8, delivered through browser-based labs.`],
-      ["Accounts", "A parent or guardian creates and is responsible for the account. One account is for one student. Do not share sign-in details; the lab content is licensed for that student only."],
-      ["Access", "Paying for a class gives the registered student access to that class for the academic year shown at checkout. A student can only access the class they are registered for."],
+      ["The service", `${site.name} provides online AI and coding courses for school students in Classes 3–8, delivered through browser-based labs.`],
+      ["Accounts", "A parent or guardian creates and is responsible for the account. Registering is free and does not oblige you to buy a course. One account is for one student. Do not share sign-in details; the lab content is licensed for that student only."],
+      ["Access", "Paying for a class gives the registered student access to that class for the academic year shown at checkout. Other courses open once they are paid for. A student can take several classes and courses."],
       ["Acceptable use", "Do not copy, resell or redistribute the course materials; attempt to access other students' data; or use camera activities to record people without their permission."],
       ["Changes", "We may improve lessons and labs during the year. We will tell you about important changes to these terms."],
       ["Liability", "The service is provided for education. We are not liable for indirect losses. Nothing here limits rights you have under Indian consumer law."],

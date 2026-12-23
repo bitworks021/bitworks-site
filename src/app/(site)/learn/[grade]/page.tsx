@@ -3,8 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, FlaskConical, Lock } from "lucide-react";
 import { requireViewer, canAccessGrade } from "@/lib/auth";
-import { classMeta, formatINR, isGrade, type Grade } from "@/lib/config";
+import { classMeta, formatINR, isGrade, PAY_LATER, type Grade } from "@/lib/config";
 import { getCourse, getCurriculum } from "@/lib/courses";
+import { env } from "@/lib/env";
+import { getClassMaterials } from "@/lib/materials";
+import { CourseMaterials } from "@/components/course-materials";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LABS, labHref } from "@/lib/labs";
 import { DownloadSteps } from "@/components/download-steps";
@@ -45,7 +48,7 @@ export default async function LearnPage({ params, searchParams }: PageProps<"/le
     );
   }
 
-  const [course, cur] = await Promise.all([getCourse(grade), getCurriculum(grade)]);
+  const [course, cur, materials] = await Promise.all([getCourse(grade), getCurriculum(grade), access.ok ? getClassMaterials(grade) : []]);
   const { data: prog } = access.ok && v.role !== "teacher"
     ? await createAdminClient().from("progress").select("item").eq("user_id", v.id).eq("grade", grade)
     : { data: [] as { item: string }[] };
@@ -55,12 +58,13 @@ export default async function LearnPage({ params, searchParams }: PageProps<"/le
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      {sp.locked === "unpaid" && <div className="mb-6"><Alert tone="warn" title="Unlock the class to open the lab">You can read the lesson plan below. The lab opens after payment.</Alert></div>}
+      {sp.locked === "unpaid" && <div className="mb-6"><Alert tone="warn" title="Pay for the class to open the lab">You can read the lesson plan below. The lab opens after payment.</Alert></div>}
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div>
           <p className="font-semibold" style={{ color: m.color }}>Class {grade} · {course?.lab_name}</p>
           <h1 className="mt-1 text-4xl font-extrabold">{course?.title.split("·")[1]?.trim()}</h1>
           {cur?.bigQuestion && <p className="mt-3 text-lg italic text-ink-2">“{cur.bigQuestion}”</p>}
+          {materials.length > 0 && <section className="mt-8"><h2 className="mb-4 text-2xl font-bold">From your teacher</h2><CourseMaterials items={materials} /></section>}
           <div className="mt-8">{cur ? <SyllabusUnits curriculum={cur} color={m.color} done={done} /> : <Alert>The lesson plan is being prepared.</Alert>}</div>
           {cur?.extensions && (
             <Card className="mt-6 p-5">
@@ -85,8 +89,8 @@ export default async function LearnPage({ params, searchParams }: PageProps<"/le
               <>
                 <Lock className="mx-auto size-8 text-ink-3" />
                 <p className="mt-3 font-semibold">Lab locked</p>
-                <p className="mt-1 text-sm text-ink-2">Unlock Class {grade} to open the lab and track progress.</p>
-                <LinkButton href={`/checkout/${grade}`} className="mt-5 w-full">Unlock {course ? `for ${formatINR(course.price_paise)}` : ""} <ArrowRight className="size-4" /></LinkButton>
+                <p className="mt-1 text-sm text-ink-2">{env.paymentsOpen() ? `Pay for Class ${grade} to open the lab and track progress.` : PAY_LATER}</p>
+                {env.paymentsOpen() ? <LinkButton href={`/checkout/${grade}`} className="mt-5 w-full">Pay {course ? formatINR(course.price_paise) : ""} <ArrowRight className="size-4" /></LinkButton> : <LinkButton href="/contact" className="mt-5 w-full">Contact us</LinkButton>}
               </>
             )}
           </Card>
